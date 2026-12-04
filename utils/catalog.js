@@ -30,7 +30,16 @@ export const FAQS = [
   { q: 'Bisa dipakai tanpa printer?', a: 'Bisa dibuka di HP, iPad, atau tablet.' },
   { q: 'Cocok untuk usia berapa?', a: 'Tersedia worksheet per usia untuk 2–5 tahun, dan worksheet coding untuk usia 5+.' },
   { q: 'Bagaimana cara belinya?', a: 'Klik tombol Beli di sini pada produk pilihan, lalu selesaikan pembayaran. File PDF langsung dikirim ke kamu.' },
+  { q: 'Apakah bisa refund?', a: 'Karena berupa produk digital, pembelian tidak dapat dikembalikan atau di-refund. Yuk cek dulu contoh isinya di bagian "Intip isinya" sebelum membeli.' },
 ]
+// TODO(owner): FAQ berikut menunggu data dari pemilik, jangan diisi dengan tebakan:
+// - Jumlah halaman per worksheet
+// - Ukuran kertas (A4 / Letter) dan saran jenis kertas
+// - Lisensi pemakaian (pribadi/keluarga, sekolah/kelas)
+// - Cara & lama pengiriman file setelah bayar, dan masa berlaku link unduhan
+// - Metode pembayaran yang tersedia
+
+export const LEGAL_UPDATED = '4 Desember 2026'
 
 export const formatRupiah = (n) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n)

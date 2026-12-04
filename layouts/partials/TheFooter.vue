@@ -21,7 +21,13 @@
 					</a>
 				</div>
 			</div>
-			<p class="mt-10 border-t border-white/15 pt-6 text-sm text-white/70">&copy; {{ year }} Temanisikecil. All rights reserved.</p>
+			<div class="mt-10 flex flex-col gap-4 border-t border-white/15 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+				<p class="text-white/70">&copy; {{ year }} Temanisikecil. All rights reserved.</p>
+				<nav class="flex flex-wrap gap-x-5 gap-y-1" aria-label="Info legal">
+					<NuxtLink to="/kebijakan-privasi" class="inline-flex min-h-[44px] items-center font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">Kebijakan Privasi</NuxtLink>
+					<NuxtLink to="/syarat-ketentuan" class="inline-flex min-h-[44px] items-center font-medium text-white/85 underline-offset-4 hover:text-white hover:underline">Syarat &amp; Ketentuan</NuxtLink>
+				</nav>
+			</div>
 		</div>
 	</footer>
 </template>

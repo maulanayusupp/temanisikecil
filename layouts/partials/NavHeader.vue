@@ -33,7 +33,7 @@
 						v-for="(item, i) in navigation"
 						:key="item.href"
 						:ref="(el) => (linkEls[i] = el)"
-						:href="item.href"
+						:href="linkHref(item)"
 						class="nav-link relative z-10 rounded-xl px-3.5 py-2 text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300"
 						:class="activeSection === item.id ? 'text-ink' : 'text-body hover:text-ink'"
 						:aria-current="activeSection === item.id ? 'location' : undefined"
@@ -76,7 +76,7 @@
 				<ul class="space-y-2">
 					<li v-for="(item, i) in navigation" :key="item.href" class="animate-menu-in" :style="{ animationDelay: `${60 + i * 45}ms` }">
 						<a
-							:href="item.href"
+							:href="linkHref(item)"
 							class="group flex min-h-[56px] items-center gap-3 rounded-2xl bg-white px-4 text-lg font-semibold text-ink shadow-[0_3px_0_rgba(43,33,64,0.07)] transition active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300"
 							:class="activeSection === item.id ? 'ring-2 ring-decor/60' : ''"
 							:aria-current="activeSection === item.id ? 'location' : undefined"
@@ -123,7 +123,7 @@
 </template>
 
 <script setup>
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
 	ChevronRightIcon,
 	CursorArrowRaysIcon,
@@ -143,6 +143,10 @@ const navigation = [
 ]
 
 const selectedAge = useState('selectedAge', () => 'all')
+const route = useRoute()
+const isHome = computed(() => route.path === '/')
+// Di halaman lain (mis. kebijakan privasi), link section menuju beranda
+const linkHref = (item) => (isHome.value ? item.href : `/${item.href}`)
 
 const rootRef = ref(null)
 const menuBtnRef = ref(null)
@@ -252,7 +256,11 @@ const scrollToId = (id) => {
 }
 
 const onNavClick = (item, event) => {
-	if (!document.getElementById(item.id)) return
+	if (!document.getElementById(item.id)) {
+		// bukan di beranda: biarkan link /#section berjalan normal
+		closeMenu(false)
+		return
+	}
 	event?.preventDefault?.()
 	closeMenu(false)
 	scrollToId(item.id)
@@ -262,6 +270,10 @@ const onNavClick = (item, event) => {
 const jumpToAge = (id) => {
 	selectedAge.value = id
 	closeMenu(false)
+	if (!isHome.value) {
+		navigateTo('/#pilih')
+		return
+	}
 	scrollToId('pilih')
 	history.replaceState(null, '', '#pilih')
 }

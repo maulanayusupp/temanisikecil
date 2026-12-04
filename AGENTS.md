@@ -46,12 +46,14 @@ assets/css/main.css             Tailwind layers, base styles, shared component c
 
 pages/
   index.vue                     The landing page: composes components/home/* in order
+  kebijakan-privasi.vue         Privacy policy (Google Analytics, cookies, third-party checkout, opt-out)
+  syarat-ketentuan.vue          Terms: digital PDF, third-party payment, no refund, copyright/personal use
 
 layouts/
   custom.vue                    NavHeader + page slot + TheFooter + HomeStickyBuyBar
   partials/NavHeader.vue        Floating pill header: scroll-spy indicator, compact/hide-on-scroll, mobile drop-down menu
                                 with age shortcut chips, focus trap, Esc/backdrop close, scroll lock
-  partials/TheFooter.vue        Ink footer: logo, Instagram, "Toko kami" store link, copyright
+  partials/TheFooter.vue        Ink footer: logo, Instagram, "Toko kami" store link, legal page links, copyright
 
 components/
   brand/Mascot.vue              Animated crayon mascot (inline SVG). Props: size, color, still
@@ -68,9 +70,10 @@ components/
   home/Testimonials.vue         #testimonials: real parent quotes
   home/Faq.vue                  #faq: accordion, data from utils/catalog.js (FAQS)
   home/StickyBuyBar.vue         Mobile-only bottom bar (Instagram + "Beli di sini"), slides in after scrolling
+  legal/Page.vue                Shared layout for legal pages (<LegalPage>): title, updated date, mascot, prose card
   ProductList.vue               Legacy product grid, unused. Do not build on it
 
-utils/catalog.js                Shared data: LYNK_STORE, INSTAGRAM, SITE_URL, AGE_GROUPS, PRODUCTS, FAQS, formatRupiah, ageById
+utils/catalog.js                Shared data: LYNK_STORE, INSTAGRAM, SITE_URL, AGE_GROUPS, PRODUCTS, FAQS, LEGAL_UPDATED, formatRupiah, ageById
                                 (also imported by nuxt.config.ts for JSON-LD)
 plugins/reveal.ts               v-reveal directive (IntersectionObserver scroll reveal, data-reveal attribute, delay in ms)
 server/middleware/redirect.ts   301 to https://www.temanisikecil.com for non-www or http; skipped for localhost/127.0.0.1/::1
@@ -159,6 +162,9 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
   - Prices only come from the `price` field (number, cheapest price in rupiah) in `utils/catalog.js`. `null` hides the price line. Cards render "Mulai Rp xx.xxx" via `formatRupiah`.
   - lynk.id blocks automated requests (Cloudflare), so do not scrape it or try to get around that.
   - Testimonials and gallery photos must be real ones the owner supplied.
+- Refunds: digital products cannot be refunded. Keep this consistent in the FAQ and the terms page.
+- FAQ entries about page count, paper size, license, delivery and payment methods wait for the owner's data (see the TODO in `utils/catalog.js`). Do not fill them with guesses.
+- Legal pages never name the checkout platform; they say "platform pembayaran pihak ketiga". When you change them, update `LEGAL_UPDATED`.
 - Product data (names, checkout URLs, cover variants, skills) lives only in `PRODUCTS`. The FAQ lives only in `FAQS`. The FAQPage JSON-LD is generated from `FAQS`, so the page and the schema always match.
 
 ## 7. SEO rules
@@ -187,6 +193,8 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
 - Shared data goes in `utils/catalog.js` and is imported, never copied. Cross-component state uses `useState` (e.g. `useState('selectedAge')`, shared by `AgePicker` and the header menu).
 - External links: `target="_blank" rel="noopener"`.
 - Keep pages SSR-safe: touch `window`/`document` only in `onMounted` or event handlers.
+- Every page sets its own `useSeoMeta` title/description and a canonical link (`useHead`). New pages are picked up by the sitemap automatically.
+- Header section links use `#id` on the home page and `/#id` on other pages (`linkHref` in `NavHeader.vue`).
 
 ## 10. Git rules
 
