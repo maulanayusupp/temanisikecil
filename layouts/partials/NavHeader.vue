@@ -4,8 +4,10 @@
 		:class="isScrolled ? 'bg-cream/90 shadow-[0_6px_20px_-12px_rgba(43,33,64,0.35)] backdrop-blur-md' : 'bg-cream'">
 		<nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 lg:h-[72px]" aria-label="Navigasi utama">
 			<!-- Logo -->
-			<a href="/" class="flex min-h-[44px] items-center gap-1.5" aria-label="temanisikecil, ke beranda">
-				<BrandMascot :size="36" still />
+			<a href="/" class="group flex min-h-[44px] items-center gap-1.5" aria-label="temanisikecil, ke beranda">
+				<span class="inline-flex origin-bottom transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110">
+					<BrandMascot :size="36" still />
+				</span>
 				<span class="font-display text-[1.4rem] font-extrabold leading-none tracking-tight text-ink">temanisikecil</span>
 			</a>
 
@@ -35,6 +37,9 @@
 				<Bars3Icon class="h-6 w-6" aria-hidden="true" />
 			</button>
 		</nav>
+
+		<!-- progress scroll -->
+		<div class="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-gradient-to-r from-decor via-star to-decor" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true"></div>
 
 		<!-- Mobile menu -->
 		<TransitionRoot :show="mobileMenuOpen" as="template">
@@ -104,6 +109,7 @@ const dots = ['#0369A1', '#15803D', '#BE123C', '#6D28D9', '#F97316']
 
 const mobileMenuOpen = ref(false)
 const isScrolled = ref(false)
+const progress = ref(0)
 const activeSection = ref('')
 const sectionIds = navigation.map((n) => n.href.slice(1))
 
@@ -120,6 +126,8 @@ const updateActiveSection = () => {
 
 const onScroll = () => {
 	isScrolled.value = window.scrollY > 8
+	const max = document.documentElement.scrollHeight - window.innerHeight
+	progress.value = max > 0 ? Math.min(1, window.scrollY / max) : 0
 	updateActiveSection()
 }
 

@@ -24,11 +24,11 @@
 				<div class="mt-5 flex items-start gap-2 lg:block">
 					<div class="flex-1">
 						<h1 v-reveal="80" class="font-display text-[2.35rem] font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-[4rem]">
-							Waktu layar jadi <span class="text-brand">waktu belajar</span> yang seru
+							Waktu layar jadi <span class="text-brand">waktu <span class="relative inline-block">belajar<svg class="pointer-events-none absolute -bottom-1.5 left-0 h-3 w-full text-star lg:-bottom-2 lg:h-4" viewBox="0 0 200 16" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="draw-in" d="M4 11 C 50 3, 110 3, 196 9" stroke="currentColor" stroke-width="6" stroke-linecap="round" /></svg></span></span> yang seru
 						</h1>
 					</div>
 					<div class="-mr-3 -mt-2 shrink-0 lg:hidden">
-						<BrandMascot :size="130" />
+						<BrandTapMascot :size="130" />
 					</div>
 				</div>
 
@@ -37,7 +37,7 @@
 				</p>
 
 				<div v-reveal="240" class="mt-7">
-					<a href="#pilih" class="btn-primary w-full text-lg sm:w-auto sm:px-8" @click="scrollTo('pilih', $event)">
+					<a href="#pilih" class="btn-primary btn-shine w-full text-lg sm:w-auto sm:px-8" @click="scrollTo('pilih', $event)">
 						Pilih worksheet sesuai usia
 						<ArrowDownIcon class="h-5 w-5" aria-hidden="true" />
 					</a>
@@ -56,7 +56,7 @@
 				<div class="absolute inset-6 rounded-full bg-white/70" aria-hidden="true"></div>
 				<div class="absolute -right-2 top-10 h-24 w-24 animate-spin-slow rounded-[28px] bg-[#FFE4E6]" aria-hidden="true"></div>
 				<div class="absolute bottom-6 left-4 h-16 w-16 animate-drift rounded-full bg-[#E0F2FE]" aria-hidden="true"></div>
-				<BrandMascot :size="360" class="relative" />
+				<BrandTapMascot :size="360" class="relative" />
 			</div>
 		</div>
 	</section>

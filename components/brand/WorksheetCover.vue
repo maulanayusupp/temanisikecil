@@ -16,16 +16,16 @@
 		<rect x="194" y="44" width="168" height="216" rx="14" fill="#ffffff" />
 
 		<!-- motif: bentuk (2–3) -->
-		<g v-if="variant === 'a'" fill="none" :stroke="v.ink" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round" stroke-linejoin="round">
+		<g v-if="variant === 'a'" class="march" fill="none" :stroke="v.ink" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round" stroke-linejoin="round">
 			<circle cx="240" cy="102" r="24" />
 			<rect x="290" y="78" width="46" height="46" rx="4" />
 			<path d="M240 160 L268 208 L212 208 Z" />
-			<path :d="star5(314, 186, 20)" fill="#FBBF24" stroke="none" />
+			<path :d="star5(314, 186, 20)" fill="#FBBF24" stroke="none" class="cover-twinkle" />
 		</g>
 
 		<!-- motif: garis (3–4) -->
 		<g v-else-if="variant === 'b'">
-			<g fill="none" :stroke="v.ink" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round" stroke-linejoin="round">
+			<g class="march" fill="none" :stroke="v.ink" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round" stroke-linejoin="round">
 				<path d="M212 96 Q232 70 252 96 T292 96 T332 96 T346 90" />
 				<path d="M212 156 L232 136 L252 156 L272 136 L292 156 L312 136 L332 156" />
 			</g>
@@ -44,7 +44,7 @@
 			<text x="210" y="138" font-size="66" :fill="v.ink">A</text>
 			<text x="258" y="138" font-size="66" fill="#F97316">b</text>
 			<text x="300" y="138" font-size="66" fill="#0EA5E9">C</text>
-			<text x="278" y="224" text-anchor="middle" font-size="56" fill="none" :stroke="v.ink" stroke-width="2.5" stroke-dasharray="6 4" letter-spacing="6">1 2 3</text>
+			<text class="march" x="278" y="224" text-anchor="middle" font-size="56" fill="none" :stroke="v.ink" stroke-width="2.5" stroke-dasharray="6 4" letter-spacing="6">1 2 3</text>
 		</g>
 
 		<!-- motif: coding (Stage 1 & 2) -->
@@ -58,17 +58,19 @@
 			<!-- jalur -->
 			<path
 				:d="variant === 'd' ? 'M242 82 H314 V142' : 'M242 82 V154 H300'"
-				fill="none" :stroke="v.ink" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" />
+				class="march" fill="none" :stroke="v.ink" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" />
 			<path
 				:d="variant === 'd' ? 'M306 140 L314 152 L322 140' : 'M298 146 L310 154 L298 162'"
 				fill="none" :stroke="v.ink" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-			<!-- robot -->
-			<rect x="229" y="69" width="26" height="26" rx="7" fill="#F97316" />
-			<circle cx="237" cy="80" r="2.6" fill="#2B2140" />
-			<circle cx="247" cy="80" r="2.6" fill="#2B2140" />
-			<path d="M242 69 V63" stroke="#F97316" stroke-width="3" stroke-linecap="round" />
 			<!-- bintang -->
-			<path :d="star5(314, 154, 13)" fill="#FBBF24" />
+			<path :d="star5(314, 154, 13)" fill="#FBBF24" class="cover-twinkle" />
+			<!-- robot (berjalan mengikuti jalur) -->
+			<g :class="variant === 'd' ? 'robot-walk-d' : 'robot-walk-e'">
+				<rect x="229" y="69" width="26" height="26" rx="7" fill="#F97316" />
+				<circle cx="237" cy="80" r="2.6" fill="#2B2140" />
+				<circle cx="247" cy="80" r="2.6" fill="#2B2140" />
+				<path d="M242 69 V63" stroke="#F97316" stroke-width="3" stroke-linecap="round" />
+			</g>
 			<!-- blok perintah -->
 			<g v-for="(deg, i) in commands" :key="i" :transform="`translate(${236 + i * 42} 214)`">
 				<rect x="-17" y="-17" width="34" height="34" rx="9" :fill="v.ink" />
@@ -113,3 +115,40 @@ const star5 = (cx, cy, r) => {
 	return `M${pts.join(' L')} Z`
 }
 </script>
+
+<style scoped>
+.robot-walk-d {
+	animation: robot-d 4.5s ease-in-out infinite;
+}
+.robot-walk-e {
+	animation: robot-e 4.5s ease-in-out infinite;
+}
+@keyframes robot-d {
+	0%, 12% { transform: translate(0, 0); opacity: 1; }
+	40% { transform: translate(72px, 0); }
+	62%, 86% { transform: translate(72px, 58px); opacity: 1; }
+	92% { transform: translate(72px, 58px); opacity: 0; }
+	93% { transform: translate(0, 0); opacity: 0; }
+	100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes robot-e {
+	0%, 12% { transform: translate(0, 0); opacity: 1; }
+	40% { transform: translate(0, 72px); }
+	62%, 86% { transform: translate(58px, 72px); opacity: 1; }
+	92% { transform: translate(58px, 72px); opacity: 0; }
+	93% { transform: translate(0, 0); opacity: 0; }
+	100% { transform: translate(0, 0); opacity: 1; }
+}
+.cover-twinkle {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: cover-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes cover-twinkle {
+	0%, 100% { transform: scale(1) rotate(0deg); }
+	50% { transform: scale(0.8) rotate(18deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.robot-walk-d, .robot-walk-e, .cover-twinkle { animation: none; }
+}
+</style>

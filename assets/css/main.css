@@ -102,6 +102,96 @@
   transform: translateY(-8px);
 }
 
+
+/* Kilau yang lewat di tombol */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -40%;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg) translateX(-150%);
+  animation: shine 4.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+@keyframes shine {
+  0%, 65% { transform: skewX(-20deg) translateX(-150%); }
+  85%, 100% { transform: skewX(-20deg) translateX(520%); }
+}
+
+/* Garis putus-putus "berjalan" seperti sedang ditebalkan */
+.march {
+  animation: march 1.8s linear infinite;
+}
+@keyframes march {
+  to { stroke-dashoffset: -28; }
+}
+
+/* Garis bawah yang tergambar sendiri */
+.draw-in {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: draw-in 0.9s 0.7s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+@keyframes draw-in {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Maskot "boing" saat diketuk */
+.boing {
+  animation: boing 0.8s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes boing {
+  0% { transform: translateY(0) scale(1) rotate(0); }
+  25% { transform: translateY(-28px) scale(1.04, 0.96) rotate(-8deg); }
+  50% { transform: translateY(0) scale(1.12, 0.88) rotate(0); }
+  70% { transform: translateY(-8px) scale(0.96, 1.04) rotate(4deg); }
+  100% { transform: translateY(0) scale(1) rotate(0); }
+}
+
+/* Percikan saat chip usia dipilih */
+.burst-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: burst 0.65s ease-out forwards;
+}
+@keyframes burst {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+/* Lompatan kecil (kelinci, dsb.) */
+.hop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: hop 1.6s ease-in-out infinite;
+}
+@keyframes hop {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+/* Bubble sapaan */
+.bubble-enter-active, .bubble-leave-active {
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.bubble-enter-from, .bubble-leave-to {
+  opacity: 0;
+  transform: translateY(6px) scale(0.8);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -111,6 +201,9 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .draw-in {
+    stroke-dashoffset: 0;
   }
   [data-reveal] {
     opacity: 1;

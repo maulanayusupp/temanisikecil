@@ -16,13 +16,20 @@
 					v-reveal="i * 70"
 					type="button"
 					:aria-pressed="selected === age.id"
-					class="min-h-[64px] rounded-[20px] border-2 px-3 font-display text-xl font-extrabold transition-[background-color,color,box-shadow] duration-200 active:translate-y-0.5"
+					class="relative min-h-[64px] rounded-[20px] border-2 px-3 font-display text-xl font-extrabold transition-[background-color,color,box-shadow] duration-200 active:translate-y-0.5"
 					:class="selected === age.id ? 'animate-pop text-white' : ''"
 					:style="selected === age.id
 						? { backgroundColor: age.ink, borderColor: age.ink, boxShadow: `0 5px 0 ${age.ink}55` }
 						: { borderColor: age.tint, color: age.ink, backgroundColor: age.tint }"
-					@click="selected = age.id">
+					@click="pick(age.id)">
 					{{ age.label }}
+					<span v-if="burstKey && selected === age.id" :key="burstKey" aria-hidden="true">
+						<span
+							v-for="(d, k) in DOTS"
+							:key="k"
+							class="burst-dot"
+							:style="{ '--dx': d[0] + 'px', '--dy': d[1] + 'px', backgroundColor: k % 2 ? '#FBBF24' : age.ink }"></span>
+					</span>
 				</button>
 			</div>
 
@@ -54,5 +61,13 @@ import { computed, ref } from 'vue'
 import { AGE_GROUPS, PRODUCTS } from '~/utils/catalog'
 
 const selected = ref(AGE_GROUPS[0].id)
+const burstKey = ref(0)
+// arah percikan (px)
+const DOTS = [[0, -46], [40, -30], [56, 4], [36, 34], [-36, 34], [-56, 4], [-40, -30], [0, 44]]
+
+const pick = (id) => {
+	selected.value = id
+	burstKey.value++
+}
 const products = computed(() => PRODUCTS.filter((p) => p.age === selected.value))
 </script>

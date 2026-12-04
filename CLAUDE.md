@@ -56,7 +56,7 @@ Old product PNGs in `public/assets/images/products/` are kept as fallback (`fall
 - **Mobile first**: designed at 390px, then `sm:`/`lg:` scale up (2-col hero, product grid on desktop). Touch targets >= 44px.
 - **Animations**: CSS + Vue `<Transition>` only; everything disabled under `prefers-reduced-motion`.
 - **Data is hardcoded**: products in `utils/catalog.js`, testimonials/FAQ inline in their components. Prices are `[HARGA]` placeholders.
-- **Local preview note**: `server/middleware/redirect.ts` redirects any plain-http request to the live site, including localhost.
+- **Redirect middleware**: `server/middleware/redirect.ts` forces https + www on the live site, but skips localhost/127.0.0.1 so `npm run dev` works locally.
 
 ## Layout
 

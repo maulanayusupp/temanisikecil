@@ -19,7 +19,7 @@
 					<s class="text-white/60">[HARGA NORMAL]</s>
 				</p>
 			</div>
-			<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-white relative mt-6 w-full text-lg lg:mt-0 lg:w-auto lg:shrink-0 lg:px-8">
+			<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-white btn-shine relative mt-6 w-full text-lg lg:mt-0 lg:w-auto lg:shrink-0 lg:px-8">
 				Ambil paketnya
 			</a>
 		</div>
