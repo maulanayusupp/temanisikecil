@@ -1,5 +1,5 @@
 {
-  "name": "nuxt-app",
+  "name": "temanisikecil",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,22 +7,24 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck"
   },
   "dependencies": {
     "@headlessui/vue": "latest",
     "@heroicons/vue": "^2.1.5",
-    "nuxt": "^3.13.0",
+    "nuxt": "^4.7.1",
     "nuxt-gtag": "^4.1.0",
-    "nuxt-swiper": "^1.2.2",
-    "vue": "latest",
-    "vue-router": "latest"
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
   },
   "devDependencies": {
     "@nuxtjs/sitemap": "^7.4.11",
     "autoprefixer": "^10.4.20",
-    "install": "^0.13.0",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13"
+  },
+  "engines": {
+    "node": ">=20.11.0"
   }
 }

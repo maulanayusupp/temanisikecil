@@ -1,4 +1,4 @@
-import { FAQS, PRODUCTS, SITE_URL, LYNK_STORE, INSTAGRAM } from './utils/catalog.js'
+import { FAQS, PRODUCTS, SITE_URL, LYNK_STORE, INSTAGRAM } from './app/utils/catalog.js'
 
 const TITLE = 'Temanisikecil – Worksheet Edukatif Anak 2–5 Tahun & Coding 5+'
 const DESCRIPTION = 'Worksheet PDF edukatif untuk anak usia 2–5 tahun dan worksheet coding untuk usia 5+. Cetak di rumah, belajar sambil bermain: asah motorik halus, kreativitas, dan logika si kecil.'
@@ -139,7 +139,7 @@ export default defineNuxtConfig({
       ]
     }
   },
-  compatibilityDate: '2024-04-03',
+  compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   css: ['~/assets/css/main.css'],
   postcss: {
@@ -148,7 +148,7 @@ export default defineNuxtConfig({
       autoprefixer: {},
     },
   },
-  modules: ['nuxt-swiper', 'nuxt-gtag', '@nuxtjs/sitemap'],
+  modules: ['nuxt-gtag', '@nuxtjs/sitemap'],
   gtag: {
     id: 'G-X2G682LK7K',
     config: {
