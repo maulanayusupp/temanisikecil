@@ -1,198 +1,141 @@
 <template>
-	<div class="bg-transparent">
-		<header class="fixed inset-x-0 top-0 z-50 px-3 sm:px-5">
-			<nav
-				class="mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-full px-2 py-1.5 transition-all duration-500 ring-1"
-				:class="isScrolled
-					? 'bg-white/80 shadow-lg shadow-gray-900/5 backdrop-blur-xl ring-gray-900/5'
-					: 'bg-white/50 backdrop-blur-md ring-white/20'"
-				aria-label="Global">
+	<header
+		class="sticky top-0 z-40 transition-[background-color,box-shadow] duration-300"
+		:class="isScrolled ? 'bg-cream/90 shadow-[0_6px_20px_-12px_rgba(43,33,64,0.35)] backdrop-blur-md' : 'bg-cream'">
+		<nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 lg:h-[72px]" aria-label="Navigasi utama">
+			<!-- Logo -->
+			<a href="/" class="flex min-h-[44px] items-center gap-1.5" aria-label="temanisikecil, ke beranda">
+				<BrandMascot :size="36" still />
+				<span class="font-display text-[1.4rem] font-extrabold leading-none tracking-tight text-ink">temanisikecil</span>
+			</a>
 
-				<!-- Logo -->
-				<a href="/" class="flex-shrink-0 pl-2">
-					<span class="sr-only">temanisikecil</span>
-					<img class="h-9 rounded-lg w-auto" src="/assets/images/logos/landscape_logo.png" alt="Temanisikecil" />
+			<!-- Desktop links -->
+			<div class="hidden items-center gap-1 lg:flex">
+				<a
+					v-for="item in navigation"
+					:key="item.href"
+					:href="item.href"
+					class="rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors"
+					:class="activeSection === item.href.slice(1) ? 'bg-white text-ink shadow-sm' : 'text-body hover:text-ink'"
+					@click="onNavClick(item, $event)">
+					{{ item.name }}
 				</a>
+				<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-primary ml-3 min-h-[44px] px-5 text-[15px]">
+					Beli di Lynk
+				</a>
+			</div>
 
-				<!-- Desktop nav links (pill container) -->
-				<div class="hidden lg:flex items-center">
-					<div class="relative flex items-center bg-gray-100/60 rounded-full p-1">
-						<!-- Sliding active indicator -->
-						<div
-							ref="indicatorRef"
-							class="absolute h-[calc(100%-8px)] rounded-full bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 ease-out"
-							:style="indicatorStyle">
-						</div>
-						<a
-							v-for="(item, index) in navigation"
-							:key="item.name"
-							:ref="el => setNavRef(el, index)"
-							:href="item.href"
-							class="relative z-10 px-4 py-1.5 text-sm font-medium rounded-full transition-colors duration-200 whitespace-nowrap"
-							:class="activeSection === item.href.slice(1)
-								? 'text-gray-900'
-								: 'text-gray-500 hover:text-gray-800'"
-							@click="onNavClick(item, $event)">
-							{{ item.name }}
-						</a>
-					</div>
-				</div>
+			<!-- Hamburger -->
+			<button
+				type="button"
+				class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-[0_3px_0_rgba(43,33,64,0.12)] transition active:translate-y-0.5 lg:hidden"
+				aria-label="Buka menu"
+				:aria-expanded="mobileMenuOpen"
+				@click="mobileMenuOpen = true">
+				<Bars3Icon class="h-6 w-6" aria-hidden="true" />
+			</button>
+		</nav>
 
-				<!-- Right side: CTA + mobile burger -->
-				<div class="flex items-center gap-2">
-					<a
-						href="https://lynk.id/temanisikecil"
-						target="_blank"
-						class="hidden sm:inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 rounded-full hover:from-orange-600 hover:to-amber-600 transition-all duration-200 shadow-md shadow-orange-500/20 hover:shadow-lg hover:shadow-orange-500/30">
-						Belanja
-						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
-					</a>
-					<button
-						type="button"
-						class="lg:hidden inline-flex items-center justify-center rounded-full w-9 h-9 text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition"
-						@click="mobileMenuOpen = true">
-						<span class="sr-only">Open main menu</span>
-						<Bars3Icon class="h-5 w-5" aria-hidden="true" />
-					</button>
-				</div>
-			</nav>
-
-			<!-- Mobile menu -->
-			<Dialog class="lg:hidden" @close="mobileMenuOpen = false" :open="mobileMenuOpen">
-				<div class="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity" />
-				<DialogPanel class="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto sm:max-w-sm">
-					<div class="flex h-full flex-col bg-white/95 backdrop-blur-xl shadow-2xl">
-						<!-- Mobile header -->
-						<div class="flex items-center justify-between px-6 py-5 border-b border-gray-100">
-							<a href="/" class="flex-shrink-0">
-								<img class="h-8 rounded-lg w-auto" src="/assets/images/logos/landscape_logo.png" alt="Temanisikecil" />
-							</a>
+		<!-- Mobile menu -->
+		<TransitionRoot :show="mobileMenuOpen" as="template">
+			<Dialog class="relative z-50 lg:hidden" @close="mobileMenuOpen = false">
+				<TransitionChild
+					as="template"
+					enter="duration-200 ease-out" enter-from="opacity-0" enter-to="opacity-100"
+					leave="duration-150 ease-in" leave-from="opacity-100" leave-to="opacity-0">
+					<div class="fixed inset-0 bg-ink/40 backdrop-blur-sm" aria-hidden="true" />
+				</TransitionChild>
+				<TransitionChild
+					as="template"
+					enter="duration-300 ease-out" enter-from="translate-x-full" enter-to="translate-x-0"
+					leave="duration-200 ease-in" leave-from="translate-x-0" leave-to="translate-x-full">
+					<DialogPanel class="fixed inset-y-0 right-0 flex w-[86%] max-w-sm flex-col rounded-l-[28px] bg-cream shadow-2xl">
+						<DialogTitle class="sr-only">Menu</DialogTitle>
+						<div class="flex items-center justify-between px-5 py-4">
+							<span class="flex items-center gap-1.5">
+								<BrandMascot :size="40" />
+								<span class="font-display text-xl font-extrabold text-ink">temanisikecil</span>
+							</span>
 							<button
 								type="button"
-								class="rounded-full w-9 h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition"
+								class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink"
+								aria-label="Tutup menu"
 								@click="mobileMenuOpen = false">
-								<XMarkIcon class="h-5 w-5" aria-hidden="true" />
+								<XMarkIcon class="h-6 w-6" aria-hidden="true" />
 							</button>
 						</div>
 
-						<!-- Mobile nav links -->
-						<div class="flex-1 px-4 py-6">
-							<div class="space-y-1">
-								<a
-									v-for="item in navigation"
-									:key="item.name"
-									:href="item.href"
-									class="flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-medium transition-all duration-200"
-									:class="activeSection === item.href.slice(1)
-										? 'text-orange-700 bg-gradient-to-r from-orange-50 to-amber-50/50'
-										: 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'"
-									@click="onNavClick(item, $event)">
-									<span
-										class="w-1.5 h-1.5 rounded-full transition-all duration-200"
-										:class="activeSection === item.href.slice(1) ? 'bg-orange-500 scale-100' : 'bg-transparent scale-0'">
-									</span>
-									{{ item.name }}
-								</a>
-							</div>
-						</div>
-
-						<!-- Mobile footer CTA -->
-						<div class="px-4 py-5 border-t border-gray-100 bg-gray-50/50">
+						<div class="flex-1 space-y-2 overflow-y-auto px-4 py-2">
 							<a
-								href="https://lynk.id/temanisikecil"
-								target="_blank"
-								class="flex items-center justify-center gap-2 w-full px-4 py-3.5 text-base font-semibold text-white bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl hover:from-orange-600 hover:to-amber-600 transition-all shadow-lg shadow-orange-500/20">
-								Lihat Produk
-								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+								v-for="(item, i) in navigation"
+								:key="item.href"
+								:href="item.href"
+								class="flex min-h-[56px] items-center gap-3 rounded-2xl bg-white px-4 text-lg font-semibold text-ink shadow-[0_3px_0_rgba(43,33,64,0.08)] transition active:translate-y-0.5"
+								@click="onNavClick(item, $event)">
+								<span class="h-3 w-3 rounded-full" :style="{ backgroundColor: dots[i % dots.length] }" aria-hidden="true"></span>
+								{{ item.name }}
 							</a>
 						</div>
-					</div>
-				</DialogPanel>
+
+						<div class="p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+							<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-primary w-full text-lg">Beli di Lynk</a>
+						</div>
+					</DialogPanel>
+				</TransitionChild>
 			</Dialog>
-		</header>
-	</div>
+		</TransitionRoot>
+	</header>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
-import { Dialog, DialogPanel } from '@headlessui/vue'
+import { onMounted, onUnmounted, ref } from 'vue'
+import { Dialog, DialogPanel, DialogTitle, TransitionRoot, TransitionChild } from '@headlessui/vue'
 import { Bars3Icon, XMarkIcon } from '@heroicons/vue/24/outline'
+import { LYNK_STORE } from '~/utils/catalog'
 
 const navigation = [
-	{ name: 'Home', href: '#home' },
-	{ name: 'Fitur', href: '#features' },
-	{ name: 'Galeri', href: '#gallery' },
-	{ name: 'Produk', href: '#products' },
+	{ name: 'Pilih usia', href: '#pilih' },
+	{ name: 'Contoh', href: '#contoh' },
+	{ name: 'Cara beli', href: '#cara' },
 	{ name: 'Testimoni', href: '#testimonials' },
+	{ name: 'FAQ', href: '#faq' },
 ]
+const dots = ['#0369A1', '#15803D', '#BE123C', '#6D28D9', '#F97316']
 
 const mobileMenuOpen = ref(false)
 const isScrolled = ref(false)
-const activeSection = ref('home')
-
-const sectionIds = navigation.map(n => n.href.slice(1))
-
-// Sliding pill indicator
-const navRefs = ref([])
-const indicatorStyle = ref({ left: '4px', width: '0px' })
-
-const setNavRef = (el, index) => {
-	if (el) navRefs.value[index] = el
-}
-
-const updateIndicator = () => {
-	const activeIndex = sectionIds.indexOf(activeSection.value)
-	const el = navRefs.value[activeIndex]
-	if (!el) return
-	indicatorStyle.value = {
-		left: `${el.offsetLeft}px`,
-		width: `${el.offsetWidth}px`,
-	}
-}
-
-watch(activeSection, () => {
-	nextTick(updateIndicator)
-})
+const activeSection = ref('')
+const sectionIds = navigation.map((n) => n.href.slice(1))
 
 const updateActiveSection = () => {
-	const offset = 120
 	for (let i = sectionIds.length - 1; i >= 0; i--) {
 		const el = document.getElementById(sectionIds[i])
-		if (el && el.getBoundingClientRect().top <= offset) {
+		if (el && el.getBoundingClientRect().top <= 120) {
 			activeSection.value = sectionIds[i]
 			return
 		}
 	}
-	activeSection.value = sectionIds[0]
+	activeSection.value = ''
 }
 
 const onScroll = () => {
-	isScrolled.value = window.scrollY > 10
+	isScrolled.value = window.scrollY > 8
 	updateActiveSection()
 }
 
 onMounted(() => {
 	onScroll()
-	nextTick(updateIndicator)
 	window.addEventListener('scroll', onScroll, { passive: true })
 })
-
-onUnmounted(() => {
-	window.removeEventListener('scroll', onScroll)
-})
+onUnmounted(() => window.removeEventListener('scroll', onScroll))
 
 const onNavClick = (item, event) => {
-	if (!item?.href) return
-	const href = String(item.href)
-	if (!href.startsWith('#')) return
-
-	event?.preventDefault?.()
-	const targetId = href.slice(1)
-	const el = document.getElementById(targetId)
+	const el = document.getElementById(item.href.slice(1))
 	if (!el) return
-
-	activeSection.value = targetId
+	event?.preventDefault?.()
 	mobileMenuOpen.value = false
-	el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+	// tunggu dialog tertutup (scroll lock dilepas) sebelum scroll
+	setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+	history.replaceState(null, '', item.href)
 }
 </script>

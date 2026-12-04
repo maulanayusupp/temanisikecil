@@ -6,9 +6,11 @@ export default defineNuxtConfig({
         lang: 'id',
       },
       link: [
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+          href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap"
         },
         {
           rel: "canonical",
@@ -17,7 +19,8 @@ export default defineNuxtConfig({
       ],
       meta: [
         { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'theme-color', content: '#FFF7EA' },
         { name: 'description', content: 'Temanisikecil menyediakan worksheet edukatif untuk anak usia 2-5 tahun dan worksheet coding untuk usia 5+. Belajar sambil bermain, asah motorik, kreativitas & logika anak.' },
         { name: 'keywords', content: 'worksheet anak, worksheet edukatif, worksheet PAUD, aktivitas anak, belajar anak, coding anak, worksheet coding, lembar kerja anak, worksheet TK, worksheet motorik halus, temanisikecil' },
         { name: 'author', content: 'Temanisikecil' },
