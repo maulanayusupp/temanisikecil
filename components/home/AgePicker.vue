@@ -6,18 +6,18 @@
 		<div class="mx-auto max-w-6xl px-5">
 			<div v-reveal class="lg:text-center">
 				<h2 class="section-title">Si kecil usia berapa?</h2>
-				<p class="section-sub">Ketuk usianya, kami tunjukkan worksheet yang pas.</p>
+				<p class="section-sub">Semua worksheet ada di bawah. Ketuk usia si kecil untuk menyaring yang pas.</p>
 			</div>
 
-			<div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:mx-auto lg:mt-8 lg:max-w-3xl" role="group" aria-label="Pilih usia anak">
+			<div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5 lg:mx-auto lg:mt-8 lg:max-w-4xl" role="group" aria-label="Pilih usia anak">
 				<button
-					v-for="(age, i) in AGE_GROUPS"
+					v-for="(age, i) in chips"
 					:key="age.id"
 					v-reveal="i * 70"
 					type="button"
 					:aria-pressed="selected === age.id"
-					class="relative min-h-[64px] rounded-[20px] border-2 px-3 font-display text-xl font-extrabold transition-[background-color,color,box-shadow] duration-200 active:translate-y-0.5"
-					:class="selected === age.id ? 'animate-pop text-white' : ''"
+					class="relative min-h-[60px] rounded-[20px] border-2 px-3 font-display text-xl font-extrabold transition-[background-color,color,box-shadow] duration-200 active:translate-y-0.5"
+					:class="[selected === age.id ? 'animate-pop text-white' : '', age.id === 'all' ? 'col-span-2 sm:col-span-1' : '']"
 					:style="selected === age.id
 						? { backgroundColor: age.ink, borderColor: age.ink, boxShadow: `0 5px 0 ${age.ink}55` }
 						: { borderColor: age.tint, color: age.ink, backgroundColor: age.tint }"
@@ -36,8 +36,14 @@
 			<div class="relative mt-8 lg:mt-12">
 				<Transition name="card-swap" mode="out-in">
 					<div :key="selected">
+						<!-- semua produk -->
+						<div v-if="selected === 'all'" class="mx-auto grid max-w-md gap-5 sm:max-w-none sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+							<div v-for="(p, i) in products" :key="p.id" v-reveal="(i % 3) * 90">
+								<HomeProductCard :product="p" />
+							</div>
+						</div>
 						<!-- satu produk -->
-						<div v-if="products.length === 1" class="mx-auto max-w-md lg:max-w-5xl">
+						<div v-else-if="products.length === 1" class="mx-auto max-w-md lg:max-w-5xl">
 							<HomeProductCard :product="products[0]" wide />
 						</div>
 						<!-- beberapa produk (coding) -->
@@ -60,7 +66,9 @@
 import { computed, ref } from 'vue'
 import { AGE_GROUPS, PRODUCTS } from '~/utils/catalog'
 
-const selected = ref(AGE_GROUPS[0].id)
+const ALL = { id: 'all', label: 'Semua', tint: '#FFEDD5', ink: '#C2410C' }
+const chips = [ALL, ...AGE_GROUPS]
+const selected = ref('all')
 const burstKey = ref(0)
 // arah percikan (px)
 const DOTS = [[0, -46], [40, -30], [56, 4], [36, 34], [-36, 34], [-56, 4], [-40, -30], [0, 44]]
@@ -69,5 +77,7 @@ const pick = (id) => {
 	selected.value = id
 	burstKey.value++
 }
-const products = computed(() => PRODUCTS.filter((p) => p.age === selected.value))
+const products = computed(() =>
+	selected.value === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.age === selected.value),
+)
 </script>

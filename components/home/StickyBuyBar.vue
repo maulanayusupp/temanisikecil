@@ -13,7 +13,7 @@
 				<BrandInstagramIcon class="h-6 w-6" />
 			</a>
 			<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-primary h-[52px] flex-1 text-lg">
-				Beli di Lynk
+				Beli di sini
 			</a>
 		</div>
 	</div>

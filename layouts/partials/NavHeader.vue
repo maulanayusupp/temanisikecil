@@ -23,7 +23,7 @@
 					{{ item.name }}
 				</a>
 				<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-primary ml-3 min-h-[44px] px-5 text-[15px]">
-					Beli di Lynk
+					Beli di sini
 				</a>
 			</div>
 
@@ -83,7 +83,7 @@
 						</div>
 
 						<div class="p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-							<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-primary w-full text-lg">Beli di Lynk</a>
+							<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-primary w-full text-lg">Beli di sini</a>
 						</div>
 					</DialogPanel>
 				</TransitionChild>

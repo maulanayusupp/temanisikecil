@@ -31,7 +31,7 @@ import { CursorArrowRaysIcon, CreditCardIcon, PrinterIcon } from '@heroicons/vue
 
 const steps = [
 	{ title: 'Pilih sesuai usia', text: 'Tentukan worksheet yang pas untuk umur si kecil.', icon: CursorArrowRaysIcon, tint: '#E0F2FE', ink: '#0369A1' },
-	{ title: 'Bayar lewat Lynk', text: 'Checkout aman, file PDF langsung dikirim.', icon: CreditCardIcon, tint: '#DCFCE7', ink: '#15803D' },
+	{ title: 'Bayar dengan aman', text: 'Checkout aman, file PDF langsung dikirim.', icon: CreditCardIcon, tint: '#DCFCE7', ink: '#15803D' },
 	{ title: 'Cetak & main bareng', text: 'Print di rumah dan belajar sambil bermain.', icon: PrinterIcon, tint: '#FFE4E6', ink: '#BE123C' },
 ]
 </script>

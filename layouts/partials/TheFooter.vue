@@ -17,7 +17,7 @@
 					</a>
 					<a :href="LYNK_STORE" target="_blank" rel="noopener" class="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-white/10 px-4 font-medium transition hover:bg-white/20">
 						<ShoppingBagIcon class="h-5 w-5" aria-hidden="true" />
-						lynk.id/temanisikecil
+						Toko kami
 					</a>
 				</div>
 			</div>

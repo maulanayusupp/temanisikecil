@@ -14,10 +14,6 @@
 				<span class="inline-block rounded-full bg-star px-3 py-1 text-[13px] font-bold text-ink">Paling hemat</span>
 				<h2 id="bundle-title" class="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">Paket Lengkap 2–5 Tahun</h2>
 				<p class="mt-1 text-white/80">3 worksheet sekaligus, tumbuh bersama si kecil.</p>
-				<p class="mt-4 flex items-baseline gap-3">
-					<span class="font-display text-3xl font-extrabold text-star">[HARGA PAKET]</span>
-					<s class="text-white/60">[HARGA NORMAL]</s>
-				</p>
 			</div>
 			<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-white btn-shine relative mt-6 w-full text-lg lg:mt-0 lg:w-auto lg:shrink-0 lg:px-8">
 				Ambil paketnya

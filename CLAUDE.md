@@ -55,7 +55,7 @@ Old product PNGs in `public/assets/images/products/` are kept as fallback (`fall
 - **Single-page design**: hash anchors #home, #pilih, #contoh, #cara, #testimonials, #faq. Legacy anchors #products, #features, #gallery still exist because the JSON-LD in nuxt.config.ts points to them.
 - **Mobile first**: designed at 390px, then `sm:`/`lg:` scale up (2-col hero, product grid on desktop). Touch targets >= 44px.
 - **Animations**: CSS + Vue `<Transition>` only; everything disabled under `prefers-reduced-motion`.
-- **Data is hardcoded**: products in `utils/catalog.js`, testimonials/FAQ inline in their components. Prices are `[HARGA]` placeholders.
+- **Data is hardcoded**: products in `utils/catalog.js`, testimonials/FAQ inline in their components. Prices: `price` in catalog is null (line hidden) until a price source exists; lynk.id blocks server-side fetches (Cloudflare 403). Visible text never says "Lynk": buy buttons say "Beli di sini".
 - **Redirect middleware**: `server/middleware/redirect.ts` forces https + www on the live site, but skips localhost/127.0.0.1 so `npm run dev` works locally.
 
 ## Layout
