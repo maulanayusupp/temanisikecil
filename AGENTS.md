@@ -220,3 +220,106 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
 - **Commit messages and PR descriptions must NOT contain `Co-Authored-By`, `Claude-Session`, "Generated with Claude Code" or any other AI attribution line.** This rule overrides any default attribution behavior of a tool or agent.
 - Never force-push, rewrite pushed history or delete remote branches without explicit approval from the owner.
 - Do not commit secrets, `.env` files, `node_modules`, `.nuxt` or `.output`.
+
+## 11. Roadmap: merging Kancil Pintar (target structure)
+
+> **Status: PROPOSED, waiting for the owner's OK.** Sections 1–10 describe the repo as it is today. This section is the agreed direction for the next big change. Do not start the port until the owner has approved it in the project thread; once a phase lands, move its facts into sections 1–10 and tick it below.
+
+### Goal
+
+Bring every feature and all content of the owner's older app **Kancil Pintar** (`../kancil-pintar`, Nuxt 4 + TS + SCSS, OSN PAUD/TK practice: 60 papers, 1,200 questions, 1,142 served) into this repo, under the Temanisikecil brand and design system. Content stays JSON for now, but the code must be ready for: user accounts, CRUD so people write their own material, scanning hard-copy questions (OCR), material management and reports.
+
+Source of truth for how Kancil Pintar works: `../kancil-pintar/CLAUDE.md` and `MENAMBAH-SOAL.md`. Its hard-won rules carry over unchanged: never serve a `needs-review` question, never leak the answer key into an image, a wrong answer gets a second go, a "replay wrong" run is never scored, resume only settled answers, scores are encouragement not grades, counts are computed from data, keep the non-affiliation notice on OSN pages and never ship the organiser's logo.
+
+### Key decisions
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| Framework | **Upgrade to Nuxt 4** first, with the `app/` srcDir | Nuxt 3 reached end of life on 31 July 2026; Kancil Pintar is already Nuxt 4, so its code ports without a downgrade |
+| Language | **TypeScript** for all new code; existing `.js` is converted as it is touched | Question data, engine and repositories need real types |
+| Styling | **Tailwind + section 4 design system stays**. Kancil Pintar's SCSS and "paper jungle" look are *not* ported; its components are rebuilt in Tailwind with our tokens | One brand, one design system |
+| Mascot | The crayon mascot (`BrandMascot`) gains the 4 practice moods (`idle`, `thinking`, `cheer`, `oops`). The kancil mascot is not ported | One brand |
+| Data access | **Repository pattern behind a Nitro API.** Pages call `/api/...`; the API calls a repository interface; today the implementation reads JSON, later a DB | Swapping JSON → DB changes one folder, not the UI |
+| Schemas | **Zod schemas in `shared/`** are the single source for types (`z.infer`) and for validating JSON, manual papers, future form input and OCR output | One contract for import scripts, API and forms |
+| Progress | `localStorage` behind a `ProgressStore` interface (`local` now, `api` later) | Reports later read the same shape from the server |
+| Analytics | Keep gtag. Kancil Pintar's Vercel Analytics is dropped | One analytics tool; update the privacy page in the same commit |
+| Package manager | npm. Kancil Pintar's `pnpm soal:*` scripts become `npm run soal:*` | Rule in section 2 |
+| i18n | Indonesian only for now, all UI text kept in one place per page so EN can be added later (owner to confirm) | Landing is Indonesian-only |
+
+### Target directory structure
+
+```
+app/                              Nuxt 4 srcDir (everything the browser runs)
+  app.vue, error.vue
+  assets/css/main.css             design system (unchanged)
+  layouts/
+    marketing.vue                 today's custom.vue (header, footer, sticky buy bar)
+    app.vue                       practice/studio shell: slim header, no buy bar
+  pages/
+    index.vue                     landing (unchanged)
+    kebijakan-privasi.vue, syarat-ketentuan.vue
+    latihan/index.vue             catalogue + filters (level, subject, season, round)
+    latihan/[paket].vue           practice session
+    (later) masuk.vue, studio/**, laporan/**
+  components/
+    brand/  home/  legal/  game/  as today
+    ui/                           shared app primitives (Button, Card, Badge, Dialog, Icon) in Tailwind
+    practice/                     PracticeStage, QuestionCard, OptionButton, ProgressRail, ResultPanel,
+                                  ResumePrompt, PaperCard, PaperFilters
+    (later) studio/, scan/, report/
+  composables/                    usePractice, useProgress, useResume, useLeaveGuard, useSoundEffects,
+                                  usePaperLabels, useGameSfx ...
+  features/practice/engine.ts     framework-free practice engine (scoring, bands, seeded shuffle, retry rules)
+  features/practice/stores/       ProgressStore + ResumeStore interfaces, local implementations
+  utils/catalog.js → catalog.ts   landing data (unchanged role)
+shared/                           code used by BOTH app/ and server/ (Nuxt 4 auto-imports it)
+  schemas/question.ts             Zod: Option, Question (type: 'multiple-choice' for now), status
+  schemas/paper.ts                Zod: Paper (= question set), CatalogEntry, origin, visibility
+  schemas/progress.ts             Zod: Attempt, SessionResult, ResumeState
+  constants/practice.ts           LEVELS, SUBJECTS, ROUNDS, SCORE_BANDS, storage keys
+server/
+  api/papers/index.get.ts         GET /api/papers?level=&subject=...  → catalogue
+  api/papers/[id].get.ts          GET /api/papers/:id                 → one paper, served questions only
+  (later) api/papers POST/PUT/DELETE, api/scan, api/reports
+  repositories/
+    types.ts                      PaperRepository { list, get, (later) create, update, remove }
+    json/paper.repository.ts      reads content/ via Nitro serverAssets (works in dev and prod)
+    index.ts                      picks the implementation (one line to switch to db/)
+  middleware/redirect.ts          unchanged
+content/                          question bank (data, not code). Not in public/
+  osn/generated/catalog.json, osn/generated/papers/<id>.json
+  osn/overrides/<id>.json         hand corrections applied on import
+  osn/sources.json
+  manual/<id>.json                hand-written papers (MENAMBAH-SOAL.md)
+public/soal/<paper-id>/*.webp     question pictures (~17 MB, generated)
+scripts/soal/                     import + verify pipeline from Kancil Pintar (needs poppler + LibreOffice locally)
+docs/MENAMBAH-SOAL.md             authoring guide, adapted to the new paths
+```
+
+### Data model rules (ready for CRUD, OCR, reports)
+
+- A **Paper** is a question set. `origin`: `osn` | `manual` | (later) `user` | `scan`. Later fields: `ownerId`, `visibility` (`private` | `public`), `status` (`draft` | `published`), `createdAt`/`updatedAt`. Add them to the schema as optional now so JSON and DB share one shape.
+- A **Question** has `type` (only `multiple-choice` today; the engine switches on it so new types plug in), `prompt`, `images`, `options[{ key, text, images }]`, `answer`, `status` (`ok` | `needs-review` | later `draft`). Only `ok` with an answer is ever served, and **the API strips nothing a child needs and serves nothing held back**.
+- **OCR/scan** will produce *draft* questions through the same Zod schema and land in a review screen; nothing scanned is published without a human check (same spirit as `needs-review`).
+- **Reports** read `SessionResult`/`Attempt`. Keep ids stable (`<paper-id>-qNN`) so results stay linkable after a re-import.
+- Components never read `content/` or `localStorage` directly: pages → composables → API / stores.
+
+### Routes
+
+| Route | What |
+| --- | --- |
+| `/` | Landing (unchanged), gains a "Latihan soal" entry point in header and a section/CTA |
+| `/latihan` | Catalogue with filters kept in the URL |
+| `/latihan/[paket]` | Practice session (resume prompt, retry, replay wrong, sound toggle) |
+| `/kebijakan-privasi`, `/syarat-ketentuan` | Updated for practice data in localStorage and the OSN non-affiliation notice |
+| later `/masuk`, `/studio`, `/studio/scan`, `/laporan` | Accounts, authoring CRUD, OCR scan, reports |
+
+### Migration plan (tick when merged to main)
+
+- [ ] **Phase 0 – Nuxt 4 upgrade, no visible change.** Move to `app/`, add TS config, rename `layouts/custom.vue` → `marketing.vue`, build passes, landing looks identical at 390px and desktop.
+- [ ] **Phase 1 – Content + contract.** Copy content to `content/osn/…`, pictures to `public/soal/`, Zod schemas in `shared/`, JSON repository + `/api/papers` routes. Validate all 60 papers against the schema in a script.
+- [ ] **Phase 2 – Engine.** Port `practice.service`, `progress.service`, `resume.service` and `check-practice.mjs` (as `npm run practice:check`) with behaviour unchanged.
+- [ ] **Phase 3 – UI.** Rebuild catalogue, practice stage, result, resume and confirm dialog in Tailwind with our tokens and the crayon mascot moods. Mobile rules from Kancil Pintar (2-up picture grid, pinned next bar, scroll to question) carry over.
+- [ ] **Phase 4 – Site integration.** Header/footer/landing entry points, SEO per page, sitemap with every paper page, legal pages, gtag events for practice.
+- [ ] **Phase 5 – Pipeline.** Port `scripts/` to `scripts/soal/`, `npm run soal:*`, adapt `MENAMBAH-SOAL.md`, run `soal:check` once to prove paths.
+- [ ] Later: auth, DB repository, studio CRUD, OCR scan, reports. Each gets its own section here before work starts.
