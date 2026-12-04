@@ -57,7 +57,8 @@ layouts/
 
 components/
   brand/Mascot.vue              Animated crayon mascot (inline SVG). Props: size, color, still
-  brand/TapMascot.vue           Mascot as a button: bounce + speech bubble on tap (hero only)
+  brand/TapMascot.vue           Mascot as a button: bounce + speech bubble on tap (hero only). Props: size, label, say, bubbleAlign
+  game/StarGame.vue             "Tangkap Bintang" mini game overlay on the hero (lazy-loaded, see section 5a)
   brand/WorksheetCover.vue      Product cover art, variant a|b|c|d|e = 2–3, 3–4, 4–5, Coding Stage 1, Coding Stage 2
   brand/InstagramIcon.vue       Stroke Instagram icon
   home/HeroBlock.vue            #home: pill, H1, CTA to #pilih, rating line, mascot, drifting decor
@@ -73,6 +74,7 @@ components/
   legal/Page.vue                Shared layout for legal pages (<LegalPage>): title, updated date, mascot, prose card
   ProductList.vue               Legacy product grid, unused. Do not build on it
 
+lib/star-game.js                Raw WebGL point-sprite renderer for the game (+ Canvas 2D fallback). Not auto-imported
 utils/catalog.js                Shared data: LYNK_STORE, INSTAGRAM, SITE_URL, AGE_GROUPS, PRODUCTS, FAQS, LEGAL_UPDATED, formatRupiah, ageById
                                 (also imported by nuxt.config.ts for JSON-LD)
 plugins/reveal.ts               v-reveal directive (IntersectionObserver scroll reveal, data-reveal attribute, delay in ms)
@@ -152,6 +154,16 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
 - Keep motion small and playful: float, wiggle, pop, drift, marching dashed lines, the robot walking its path.
 - **Every animation must stop under `prefers-reduced-motion: reduce`.** The global rule in `main.css` handles most cases. Add an explicit reduced-motion block in scoped styles for SVG/scoped animations.
 - Never hide content behind an animation that requires JS. Reveal falls back to visible without JS (`noscript` style in `pages/index.vue`).
+
+## 5a. Mascot mini game ("Tangkap Bintang")
+
+- Tapping the hero mascot (`aria-label="Main tangkap bintang"`, Enter/Space works) opens `components/game/StarGame.vue` over the hero for 20 seconds. Tap stars, hearts and letter bubbles for +1, golden star +5. No fail state, no ads, no links out except "Lihat worksheet" (scrolls to `#pilih`).
+- `HeroBlock.vue` loads it with `defineAsyncComponent` on the first tap. **Never import it eagerly**: it must not grow the initial bundle.
+- Rendering lives in `lib/star-game.js`: raw WebGL, one `drawArrays(POINTS)` call, SDF star/heart and a glyph atlas for letters. Canvas 2D fallback when WebGL is missing. **No game or 3D libraries.**
+- Performance: DPR capped at 2, the loop pauses when the tab is hidden or the overlay is mostly offscreen, and closing stops the RAF and releases the GL context (`WEBGL_lose_context`). Keep it that way.
+- Reduced motion: the mascot only says "Hore!" and the game does not start.
+- Accessibility: the overlay is `role="dialog"`, the close button is "Tutup game", Esc closes it, focus returns to the mascot, the canvas uses `touch-action: none`.
+- Best score is stored in `localStorage` key `tsk-star-best`. Analytics: gtag events `mascot_game_start` (`replay`) and `mascot_game_end` (`score`).
 
 ## 6. Content rules
 

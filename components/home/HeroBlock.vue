@@ -1,5 +1,5 @@
 <template>
-	<section id="home" class="relative overflow-hidden">
+	<section id="home" ref="heroRef" class="relative overflow-hidden">
 		<!-- dekorasi melayang -->
 		<svg class="pointer-events-none absolute -left-6 top-24 h-16 w-28 animate-drift text-decor/40 lg:left-6 lg:top-32" viewBox="0 0 120 60" fill="none" aria-hidden="true">
 			<path d="M6 40 C 22 8, 38 8, 50 30 S 80 52, 94 24 S 112 10, 116 20" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
@@ -28,7 +28,7 @@
 						</h1>
 					</div>
 					<div class="-mr-3 -mt-2 shrink-0 lg:hidden">
-						<BrandTapMascot :size="130" />
+						<BrandTapMascot :size="130" bubble-align="end" label="Main tangkap bintang" :say="mascotLine" @poke="openGame" />
 					</div>
 				</div>
 
@@ -56,14 +56,56 @@
 				<div class="absolute inset-6 rounded-full bg-white/70" aria-hidden="true"></div>
 				<div class="absolute -right-2 top-10 h-24 w-24 animate-spin-slow rounded-[28px] bg-[#FFE4E6]" aria-hidden="true"></div>
 				<div class="absolute bottom-6 left-4 h-16 w-16 animate-drift rounded-full bg-[#E0F2FE]" aria-hidden="true"></div>
-				<BrandTapMascot :size="360" class="relative" />
+				<BrandTapMascot :size="360" class="relative" label="Main tangkap bintang" :say="mascotLine" @poke="openGame" />
 			</div>
 		</div>
+
+		<!-- Mini game (dimuat hanya setelah maskot diketuk) -->
+		<StarGame v-if="gameOpen" :origin="gameOrigin" @close="closeGame" @browse="browse" />
 	</section>
 </template>
 
 <script setup>
+import { computed, defineAsyncComponent, nextTick, onMounted, ref } from 'vue'
 import { ArrowDownIcon } from '@heroicons/vue/24/outline'
+
+// Dimuat lazy: kode game & WebGL baru diunduh saat maskot pertama kali diketuk
+const StarGame = defineAsyncComponent(() => import('~/components/game/StarGame.vue'))
+
+const heroRef = ref(null)
+const gameOpen = ref(false)
+const gameOrigin = ref(null)
+const reduceMotion = ref(false)
+let trigger = null
+
+const mascotLine = computed(() => (reduceMotion.value ? 'Hore!' : 'Yuk main! Tangkap bintangnya!'))
+
+// dicek di client sebelum ketukan pertama, supaya balon kata sudah benar saat diketuk
+onMounted(() => {
+	reduceMotion.value = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+})
+
+const openGame = (btn) => {
+	// reduced motion: cukup balon "Hore!", game tidak dimulai otomatis
+	if (reduceMotion.value || gameOpen.value) return
+	trigger = btn
+	const hero = heroRef.value.getBoundingClientRect()
+	const b = btn.getBoundingClientRect()
+	const inset = window.innerWidth >= 640 ? 12 : 8
+	gameOrigin.value = { x: b.left + b.width / 2 - hero.left - inset, y: b.top + b.height / 2 - hero.top - inset }
+	gameOpen.value = true
+}
+
+const closeGame = async () => {
+	gameOpen.value = false
+	await nextTick()
+	trigger?.focus({ preventScroll: true })
+}
+
+const browse = () => {
+	gameOpen.value = false
+	document.getElementById('pilih')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 const scrollTo = (id, e) => {
 	const el = document.getElementById(id)
