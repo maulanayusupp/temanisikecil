@@ -22,6 +22,16 @@ export const PRODUCTS = [
   { id: 'code-2', age: '5+', cover: 'e', name: 'Coding Worksheet Stage 2', href: 'https://lynk.id/temanisikecil/Lp91y6b', fallback: '/assets/images/products/5.png', price: null, skills: CODING_SKILLS },
 ]
 
+export const SITE_URL = 'https://www.temanisikecil.com'
+
+// Dipakai di FAQ (components/home/Faq.vue) dan FAQPage JSON-LD (nuxt.config.ts)
+export const FAQS = [
+  { q: 'Formatnya apa?', a: 'PDF digital, bisa dicetak sepuasnya dan diakses kapan saja.' },
+  { q: 'Bisa dipakai tanpa printer?', a: 'Bisa dibuka di HP, iPad, atau tablet.' },
+  { q: 'Cocok untuk usia berapa?', a: 'Tersedia worksheet per usia untuk 2–5 tahun, dan worksheet coding untuk usia 5+.' },
+  { q: 'Bagaimana cara belinya?', a: 'Klik tombol Beli di sini pada produk pilihan, lalu selesaikan pembayaran. File PDF langsung dikirim ke kamu.' },
+]
+
 export const formatRupiah = (n) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n)
 

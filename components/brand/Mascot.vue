@@ -32,8 +32,8 @@
 
 			<!-- badan -->
 			<rect x="60" y="58" width="80" height="124" rx="24" :fill="color" />
-			<rect x="60" y="150" width="80" height="12" fill="#2B2140" opacity=".14" />
-			<rect x="60" y="68" width="80" height="6" fill="#ffffff" opacity=".35" />
+			<rect x="60" y="148" width="80" height="10" fill="#2B2140" opacity=".14" />
+			<rect x="67" y="69" width="66" height="6" rx="3" fill="#ffffff" opacity=".35" />
 
 			<!-- mata (berkedip) -->
 			<g class="mascot__eyes">

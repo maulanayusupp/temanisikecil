@@ -1,3 +1,10 @@
+import { FAQS, PRODUCTS, SITE_URL, LYNK_STORE, INSTAGRAM } from './utils/catalog.js'
+
+const TITLE = 'Temanisikecil – Worksheet Edukatif Anak 2–5 Tahun & Coding 5+'
+const DESCRIPTION = 'Worksheet PDF edukatif untuk anak usia 2–5 tahun dan worksheet coding untuk usia 5+. Cetak di rumah, belajar sambil bermain: asah motorik halus, kreativitas, dan logika si kecil.'
+const OG_IMAGE = `${SITE_URL}/og-image.png`
+const OG_IMAGE_ALT = 'Temanisikecil – worksheet edukatif untuk anak 2–5 tahun dan coding 5+'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   app: {
@@ -5,6 +12,7 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: 'id',
       },
+      title: TITLE,
       link: [
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
@@ -15,29 +23,40 @@ export default defineNuxtConfig({
         {
           rel: "canonical",
           href: "https://www.temanisikecil.com/"
-        }
+        },
+        // Ikon
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/site.webmanifest' },
       ],
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#FFF7EA' },
-        { name: 'description', content: 'Temanisikecil menyediakan worksheet edukatif untuk anak usia 2-5 tahun dan worksheet coding untuk usia 5+. Belajar sambil bermain, asah motorik, kreativitas & logika anak.' },
-        { name: 'keywords', content: 'worksheet anak, worksheet edukatif, worksheet PAUD, aktivitas anak, belajar anak, coding anak, worksheet coding, lembar kerja anak, worksheet TK, worksheet motorik halus, temanisikecil' },
+        { name: 'description', content: DESCRIPTION },
+        { name: 'keywords', content: 'worksheet anak, worksheet edukatif, worksheet PDF anak, lembar kerja anak, worksheet PAUD, worksheet TK, worksheet anak 2 tahun, worksheet anak 3 tahun, worksheet anak 4 tahun, worksheet motorik halus, coding anak, worksheet coding, unplugged coding anak, aktivitas anak di rumah, kurangi screen time, temanisikecil' },
         { name: 'author', content: 'Temanisikecil' },
-        { name: 'robots', content: 'index, follow' },
+        { name: 'robots', content: 'index, follow, max-image-preview:large' },
         // Open Graph
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: 'https://www.temanisikecil.com/' },
-        { property: 'og:title', content: 'Temanisikecil - Worksheet Edukatif untuk Anak | Aktivitas & Coding' },
-        { property: 'og:description', content: 'Worksheet interaktif untuk anak usia 2-5 tahun dan coding worksheet untuk usia 5+. Transformasi waktu layar menjadi waktu belajar yang menyenangkan!' },
-        { property: 'og:image', content: 'https://www.temanisikecil.com/assets/images/logos/landscape_logo.png' },
+        { property: 'og:title', content: TITLE },
+        { property: 'og:description', content: 'Worksheet PDF untuk usia 2–5 tahun dan coding untuk 5+. Cetak di rumah, belajar sambil bermain. Waktu layar jadi waktu belajar yang seru!' },
+        { property: 'og:image', content: OG_IMAGE },
+        { property: 'og:image:type', content: 'image/png' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: OG_IMAGE_ALT },
         { property: 'og:site_name', content: 'Temanisikecil' },
         { property: 'og:locale', content: 'id_ID' },
         // Twitter Card
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: 'Temanisikecil - Worksheet Edukatif untuk Anak | Aktivitas & Coding' },
-        { name: 'twitter:description', content: 'Worksheet interaktif untuk anak usia 2-5 tahun dan coding worksheet untuk usia 5+. Transformasi waktu layar menjadi waktu belajar!' },
-        { name: 'twitter:image', content: 'https://www.temanisikecil.com/assets/images/logos/landscape_logo.png' },
+        { name: 'twitter:title', content: TITLE },
+        { name: 'twitter:description', content: 'Worksheet PDF untuk usia 2–5 tahun dan coding untuk 5+. Cetak di rumah, belajar sambil bermain.' },
+        { name: 'twitter:image', content: OG_IMAGE },
+        { name: 'twitter:image:alt', content: OG_IMAGE_ALT },
       ],
       script: [
         {
@@ -46,13 +65,9 @@ export default defineNuxtConfig({
             "@context": "https://schema.org",
             "@type": "WebSite",
             "name": "Temanisikecil",
-            "url": "https://www.temanisikecil.com",
-            "description": "Worksheet edukatif untuk anak usia 2-5 tahun dan worksheet coding untuk usia 5+.",
-            "potentialAction": {
-              "@type": "SearchAction",
-              "target": "https://www.temanisikecil.com/?q={search_term_string}",
-              "query-input": "required name=search_term_string"
-            }
+            "url": SITE_URL,
+            "inLanguage": "id-ID",
+            "description": "Worksheet edukatif untuk anak usia 2–5 tahun dan worksheet coding untuk usia 5+."
           })
         },
         {
@@ -61,16 +76,15 @@ export default defineNuxtConfig({
             "@context": "https://schema.org",
             "@type": "Organization",
             "name": "Temanisikecil",
-            "url": "https://www.temanisikecil.com",
-            "logo": "https://www.temanisikecil.com/assets/images/logos/landscape_logo.png",
-            "sameAs": [
-              "https://www.instagram.com/temanisikecil",
-              "https://lynk.id/temanisikecil"
-            ],
+            "url": SITE_URL,
+            "logo": `${SITE_URL}/brand/logo-mark-512.png`,
+            "image": `${SITE_URL}/brand/logo-horizontal.png`,
+            "sameAs": [INSTAGRAM, LYNK_STORE],
             "contactPoint": {
               "@type": "ContactPoint",
-              "url": "https://www.instagram.com/temanisikecil",
-              "contactType": "customer service"
+              "url": INSTAGRAM,
+              "contactType": "customer service",
+              "availableLanguage": "id"
             }
           })
         },
@@ -82,41 +96,11 @@ export default defineNuxtConfig({
             "name": "Navigasi Temanisikecil",
             "description": "Menu utama situs Temanisikecil",
             "itemListElement": [
-              {
-                "@type": "SiteNavigationElement",
-                "position": 1,
-                "name": "Fitur Worksheet",
-                "description": "Fitur worksheet edukatif untuk anak usia 2-5 tahun dan coding untuk usia 5+",
-                "url": "https://www.temanisikecil.com/#features"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 2,
-                "name": "Galeri",
-                "description": "Galeri foto anak-anak yang sedang belajar dengan worksheet Temanisikecil",
-                "url": "https://www.temanisikecil.com/#gallery"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 3,
-                "name": "Produk Worksheet",
-                "description": "Daftar produk worksheet aktivitas dan coding untuk berbagai usia",
-                "url": "https://www.temanisikecil.com/#products"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 4,
-                "name": "Testimoni",
-                "description": "Testimoni orang tua yang sudah menggunakan worksheet Temanisikecil",
-                "url": "https://www.temanisikecil.com/#testimonials"
-              },
-              {
-                "@type": "SiteNavigationElement",
-                "position": 5,
-                "name": "Beli Worksheet",
-                "description": "Beli worksheet edukatif Temanisikecil di toko online kami",
-                "url": "https://lynk.id/temanisikecil"
-              }
+              { "@type": "SiteNavigationElement", "position": 1, "name": "Pilih worksheet sesuai usia", "url": `${SITE_URL}/#pilih` },
+              { "@type": "SiteNavigationElement", "position": 2, "name": "Contoh halaman", "url": `${SITE_URL}/#contoh` },
+              { "@type": "SiteNavigationElement", "position": 3, "name": "Cara beli", "url": `${SITE_URL}/#cara` },
+              { "@type": "SiteNavigationElement", "position": 4, "name": "Testimoni", "url": `${SITE_URL}/#testimonials` },
+              { "@type": "SiteNavigationElement", "position": 5, "name": "Pertanyaan umum", "url": `${SITE_URL}/#faq` }
             ]
           })
         },
@@ -124,25 +108,32 @@ export default defineNuxtConfig({
           type: 'application/ld+json',
           children: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "Product",
-            "name": "Worksheet Edukatif Anak - Temanisikecil",
-            "description": "Worksheet interaktif untuk anak usia 2-5+ tahun. Tersedia worksheet aktivitas dan worksheet coding.",
-            "brand": {
-              "@type": "Brand",
-              "name": "Temanisikecil"
-            },
-            "offers": {
-              "@type": "AggregateOffer",
-              "url": "https://lynk.id/temanisikecil",
-              "priceCurrency": "IDR",
-              "availability": "https://schema.org/InStock"
-            },
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": "4.9",
-              "bestRating": "5",
-              "ratingCount": "100"
-            }
+            "@type": "ItemList",
+            "name": "Worksheet Temanisikecil",
+            "itemListElement": PRODUCTS.map((p, i) => ({
+              "@type": "ListItem",
+              "position": i + 1,
+              "item": {
+                "@type": "Product",
+                "name": p.name,
+                "url": p.href,
+                "image": `${SITE_URL}${p.fallback}`,
+                "description": `Worksheet PDF digital, bisa dicetak ulang. Melatih ${p.skills.join(', ').toLowerCase()}.`,
+                "brand": { "@type": "Brand", "name": "Temanisikecil" }
+              }
+            }))
+          })
+        },
+        {
+          type: 'application/ld+json',
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": FAQS.map((f) => ({
+              "@type": "Question",
+              "name": f.q,
+              "acceptedAnswer": { "@type": "Answer", "text": f.a }
+            }))
           })
         }
       ]

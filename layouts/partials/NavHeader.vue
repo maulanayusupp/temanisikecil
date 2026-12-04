@@ -8,7 +8,7 @@
 				<span class="inline-flex origin-bottom transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110">
 					<BrandMascot :size="36" still />
 				</span>
-				<span class="font-display text-[1.4rem] font-extrabold leading-none tracking-tight text-ink">temanisikecil</span>
+				<span class="font-display text-[1.4rem] font-extrabold leading-none tracking-tight text-ink">temanisi<span class="text-brand">kecil</span></span>
 			</a>
 
 			<!-- Desktop links -->
@@ -59,7 +59,7 @@
 						<div class="flex items-center justify-between px-5 py-4">
 							<span class="flex items-center gap-1.5">
 								<BrandMascot :size="40" />
-								<span class="font-display text-xl font-extrabold text-ink">temanisikecil</span>
+								<span class="font-display text-xl font-extrabold text-ink">temanisi<span class="text-brand">kecil</span></span>
 							</span>
 							<button
 								type="button"

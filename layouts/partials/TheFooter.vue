@@ -6,7 +6,7 @@
 				<div>
 					<a href="/" class="inline-flex items-center gap-2">
 						<BrandMascot :size="44" still />
-						<span class="font-display text-2xl font-extrabold">temanisikecil</span>
+						<span class="font-display text-2xl font-extrabold">temanisi<span class="text-[#FDBA74]">kecil</span></span>
 					</a>
 					<p class="mt-2 max-w-xs text-sm text-white/75">Worksheet edukatif untuk si kecil. Kurangi screen time, tambah skill time.</p>
 				</div>
