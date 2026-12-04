@@ -38,15 +38,38 @@
 					<span class="relative font-display text-sm font-extrabold text-ink">{{ Math.ceil(timeLeft) }}</span>
 				</div>
 			</div>
-			<button
-				ref="closeRef"
-				type="button"
-				class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-[0_3px_0_rgba(43,33,64,0.12)] transition active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300"
-				aria-label="Tutup game"
-				@click="emit('close')">
-				<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-			</button>
+			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-[0_3px_0_rgba(43,33,64,0.12)] transition active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300"
+					:aria-label="muted ? 'Nyalakan suara' : 'Matikan suara'"
+					:aria-pressed="muted ? 'true' : 'false'"
+					@click="toggleMute">
+					<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke-width="1.6" />
+						<path v-if="!muted" d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" />
+						<path v-else d="M16 9.5l5 5M21 9.5l-5 5" />
+					</svg>
+				</button>
+				<button
+					ref="closeRef"
+					type="button"
+					class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-[0_3px_0_rgba(43,33,64,0.12)] transition active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300"
+					aria-label="Tutup game"
+					@click="emit('close')">
+					<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+				</button>
+			</div>
 		</div>
+
+		<!-- combo -->
+		<p
+			v-if="combo >= 3 && phase === 'play'"
+			:key="combo"
+			class="combo pointer-events-none absolute inset-x-0 top-16 mx-auto w-max rounded-full bg-brand px-4 py-1.5 font-display text-lg font-extrabold text-white shadow-[0_4px_0_#9A3412] sm:top-20 sm:text-xl"
+			aria-hidden="true">
+			Combo x{{ combo }}!
+		</p>
 
 		<!-- petunjuk awal -->
 		<Transition name="hint">
@@ -57,7 +80,7 @@
 
 		<!-- layar akhir -->
 		<Transition name="end">
-			<div v-if="phase === 'end'" class="absolute inset-0 flex items-center justify-center p-4">
+			<div v-if="phase === 'end'" class="absolute inset-0 flex items-center justify-center p-4 pt-16 sm:pt-4">
 				<div class="w-full max-w-sm rounded-card bg-white p-6 text-center shadow-[0_8px_0_rgba(43,33,64,0.08)] ring-1 ring-ink/5">
 					<div class="flex justify-center"><BrandMascot :size="120" /></div>
 					<p class="mt-2 font-display text-3xl font-extrabold leading-tight text-ink" role="status">Hebat! Kamu dapat {{ score }} bintang</p>
@@ -67,7 +90,7 @@
 					</p>
 					<div class="mt-5 grid gap-3">
 						<button ref="againRef" type="button" class="btn-primary" @click="restart">Main lagi</button>
-						<button type="button" class="btn-outline" @click="emit('browse')">Lihat worksheet</button>
+						<button type="button" class="btn-outline" @click="browse">Lihat worksheet</button>
 					</div>
 				</div>
 			</div>
@@ -80,6 +103,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { createRenderer, GLYPHS, hexToRgb, SHAPE } from '~/lib/star-game'
+import { buzz, useGameSfx } from '~/composables/useGameSfx'
 
 const props = defineProps({
 	// titik asal ledakan bintang (px, relatif ke area game)
@@ -106,6 +130,13 @@ const best = ref(0)
 const newBest = ref(false)
 const pops = ref([])
 const supported = ref(true)
+const combo = ref(0)
+
+const sfx = useGameSfx()
+const muted = sfx.muted
+let lastCatch = 0
+let lastTickSec = 4
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 let renderer = null
 let raf = 0
@@ -189,6 +220,8 @@ function update(dt) {
 		if (introLeft <= 0) {
 			phase.value = 'play'
 			spawnIn = 0
+			lastTickSec = 4
+			sfx.startMusic()
 		}
 	} else if (phase.value === 'play') {
 		remaining = Math.max(0, remaining - dt)
@@ -196,6 +229,12 @@ function update(dt) {
 		// update reaktif dibulatkan ke 0,1 detik supaya HUD tidak re-render tiap frame
 		const shown = Math.ceil(t * 10) / 10
 		if (shown !== timeLeft.value) timeLeft.value = shown
+		const sec = Math.ceil(t)
+		if (sec <= 3 && sec > 0 && sec < lastTickSec) {
+			lastTickSec = sec
+			sfx.tick(sec === 1)
+		}
+		if (combo.value && performance.now() - lastCatch > 1200) combo.value = 0
 		spawnIn -= dt
 		if (spawnIn <= 0 && items.length < MAX_ITEMS) {
 			spawnItem()
@@ -265,18 +304,22 @@ function frame(now) {
 function start() {
 	if (running || !renderer) return
 	running = true
+	sfx.resume()
 	last = performance.now()
 	raf = requestAnimationFrame(frame)
 }
 function stop() {
 	running = false
 	cancelAnimationFrame(raf)
+	// tab tersembunyi / game di luar layar: semua suara berhenti
+	sfx.pause()
 }
 const syncRunning = () => (visible && !document.hidden ? start() : stop())
 
 /* ---------- interaksi ---------- */
 function onPointer(e) {
 	if (phase.value !== 'play') return
+	sfx.unlock()
 	const rect = canvasRef.value.getBoundingClientRect()
 	const x = e.clientX - rect.left
 	const y = e.clientY - rect.top
@@ -286,6 +329,17 @@ function onPointer(e) {
 		if ((it.x - x) ** 2 + (it.y - y) ** 2 <= hit * hit) {
 			items.splice(i, 1)
 			score.value += it.value
+			const now = performance.now()
+			combo.value = now - lastCatch < 900 ? combo.value + 1 : 1
+			lastCatch = now
+			if (it.kind === 'gold') {
+				sfx.gold()
+				buzz([18, 40, 28])
+				shake()
+			} else {
+				sfx.pop(combo.value - 1)
+				buzz(10)
+			}
 			burst(it.x, it.y, it.kind === 'gold' ? 34 : 16, it.kind === 'gold' ? [GOLD, hexToRgb('#F97316'), [1, 1, 1]] : [it.color, GOLD], it.kind === 'gold' ? 1.3 : 1)
 			const id = ++popId
 			pops.value.push({ id, x: it.x, y: it.y - it.size / 2, value: it.value, color: it.kind === 'gold' ? '#B45309' : '#2B2140' })
@@ -295,8 +349,33 @@ function onPointer(e) {
 	}
 }
 
+function shake() {
+	if (reduceMotion() || !rootRef.value?.animate) return
+	rootRef.value.animate(
+		[{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,2px)' }, { transform: 'translate(4px,-3px)' }, { transform: 'translate(-3px,1px)' }, { transform: 'translate(0,0)' }],
+		{ duration: 280, easing: 'ease-out' },
+	)
+}
+
+function toggleMute() {
+	const next = !muted.value
+	sfx.setMuted(next)
+	if (!next) {
+		sfx.unlock()
+		sfx.click()
+	}
+}
+
+function browse() {
+	sfx.click()
+	emit('browse')
+}
+
 async function finish() {
 	phase.value = 'end'
+	combo.value = 0
+	sfx.stopMusic()
+	sfx.fanfare()
 	for (const it of items) burst(it.x, it.y, 6)
 	items = []
 	if (score.value > best.value) {
@@ -314,6 +393,10 @@ async function finish() {
 }
 
 function restart() {
+	sfx.unlock()
+	sfx.click()
+	sfx.jingle()
+	combo.value = 0
 	score.value = 0
 	remaining = DURATION
 	timeLeft.value = DURATION
@@ -340,6 +423,8 @@ function resize() {
 }
 
 onMounted(async () => {
+	// masih dalam ketukan maskot (aktivasi pengguna), jadi AudioContext boleh dibuat
+	sfx.unlock()
 	try {
 		best.value = Number(localStorage.getItem(BEST_KEY)) || 0
 	} catch (e) {
@@ -369,6 +454,8 @@ onMounted(async () => {
 	const ox = props.origin?.x ?? W * 0.75
 	const oy = props.origin?.y ?? H * 0.4
 	burst(ox, oy, 80, null, 1.25)
+	sfx.boing()
+	setTimeout(() => sfx.jingle(), 260)
 	track('mascot_game_start', { replay: false })
 	closeRef.value?.focus({ preventScroll: true })
 	start()
@@ -382,6 +469,7 @@ onBeforeUnmount(() => {
 	window.removeEventListener('keydown', onKey)
 	renderer?.destroy()
 	renderer = null
+	sfx.dispose()
 })
 </script>
 
@@ -408,8 +496,10 @@ onBeforeUnmount(() => {
 .end-enter-from { opacity: 0; transform: scale(0.9); }
 .star-game { animation: game-in 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }
 @keyframes game-in { from { opacity: 0; transform: scale(0.96); } }
+.combo { transform-origin: center; animation: combo-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes combo-pop { from { opacity: 0; transform: scale(0.5) rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) {
-	.score-pop, .score-num, .star-game { animation: none; }
+	.score-pop, .score-num, .star-game, .combo { animation: none; }
 	.score-pop { opacity: 0; }
 }
 </style>

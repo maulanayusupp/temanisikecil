@@ -163,6 +163,10 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
 - Performance: DPR capped at 2, the loop pauses when the tab is hidden or the overlay is mostly offscreen, and closing stops the RAF and releases the GL context (`WEBGL_lose_context`). Keep it that way.
 - Reduced motion: the mascot only says "Hore!" and the game does not start.
 - Accessibility: the overlay is `role="dialog"`, the close button is "Tutup game", Esc closes it, focus returns to the mascot, the canvas uses `touch-action: none`.
+- Sound lives in `composables/useGameSfx.js` (imported explicitly by `StarGame.vue` so it stays in the game's lazy chunk). Every sound is synthesized with the Web Audio API: **no audio files, no audio libraries.** Sounds: boing (mascot tap), start jingle, pop (random pitch, rising with combo), golden chime, tick for the last 3 seconds, end fanfare, button click, and a very quiet pentatonic background loop during play. Keep them soft and kid-friendly: master gain 0.25 through a compressor.
+- The AudioContext is created only inside a user tap (autoplay policy), suspended when the tab is hidden or the game is offscreen, and closed when the game closes. On Safari it sets `navigator.audioSession.type = 'ambient'` so the device silent switch is respected.
+- The HUD has a mute button (`aria-label` "Matikan suara"/"Nyalakan suara", `aria-pressed`), stored in `localStorage` key `tsk-star-sound` (`'0'` = off). Sound is on by default once the game starts; muted means no nodes are created at all.
+- Extra feedback: "Combo xN!" when catches come within 0.9 s of each other, a light screen shake on the golden star, and `navigator.vibrate` pulses (10 ms catch, short pattern for gold). Shake and vibration are skipped under reduced motion.
 - Best score is stored in `localStorage` key `tsk-star-best`. Analytics: gtag events `mascot_game_start` (`replay`) and `mascot_game_end` (`score`).
 
 ## 6. Content rules
