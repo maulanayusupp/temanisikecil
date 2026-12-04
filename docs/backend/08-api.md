@@ -1,21 +1,22 @@
 # 8. Desain API
 
-REST JSON di bawah `/api`, dibuat dengan file route Nitro. Semua input dan
-output punya skema Zod di `shared/schemas`.
+REST JSON di bawah `/api`, disajikan NestJS (`apps/api`) dan diteruskan oleh
+proxy Nuxt. Input divalidasi dengan skema Zod (`ZodPipe`); output ditulis
+eksplisit di service (`toDto`). Endpoint bertanda ✅ sudah ada.
 
 ## Konvensi
 
 - **Nama**: kata benda jamak, `kebab-case` (`/api/studio/papers/:id/questions`).
-- **Auth**: cookie sesi (Better Auth). Tidak ada token di localStorage.
-- **Validasi**: `readValidatedBody(event, Schema.parse)` / `getValidatedQuery`. Gagal → `400`.
+- **Auth**: cookie sesi Better Auth (`tsk.session_token`). Tidak ada token di localStorage. Semua rute butuh login kecuali yang ditandai publik.
+- **Validasi**: `@Body(new ZodPipe(Schema))`, `@Param('id', new ZodPipe(z.uuid()))`. Gagal → `400 VALIDATION_FAILED` dengan `details: [{ path, message }]`.
 - **Error** selalu berbentuk:
   ```json
   { "error": { "code": "PAPER_NOT_FOUND", "message": "…", "details": {} } }
   ```
-  Kode: `400 VALIDATION_FAILED`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 *_NOT_FOUND`, `409 CONFLICT` (versi berubah), `413 FILE_TOO_LARGE`, `422 CANNOT_PUBLISH` (dengan daftar masalah per soal), `429 RATE_LIMITED`, `500 INTERNAL`.
+  Kode (daftar lengkap di `apps/api/src/common/errors.ts`): `400 VALIDATION_FAILED | TOO_MANY_FILES | TOO_MANY_PAGES`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND | SCAN_NOT_FOUND`, `409 CONFLICT | INVALID_STATE`, `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE`, `422 CANNOT_PUBLISH` (rencana), `429 RATE_LIMITED | QUOTA_EXCEEDED`, `500 INTERNAL`. Endpoint `/api/auth/*` memakai bentuk error Better Auth (`{ code, message }`).
 - **Paginasi**: cursor (`?cursor=…&limit=20`, maks. 100) → `{ items, nextCursor }`.
 - **Konkurensi**: `PATCH` membawa `version`; tidak cocok → `409`.
-- **Idempotensi**: `POST` yang membuat sesuatu dari klien (sesi latihan, impor lokal) menerima `Idempotency-Key`.
+- **Idempotensi**: `POST` yang membuat sesuatu dari klien (scan ✅, nanti sesi latihan dan impor lokal) menerima header `Idempotency-Key` (8–100 karakter `A-Za-z0-9_-`).
 - **Versi**: belum perlu `/v1`. Perubahan yang merusak hanya untuk endpoint internal; endpoint publik hanya ditambah.
 
 ## Endpoint
@@ -26,8 +27,15 @@ output punya skema Zod di `shared/schemas`.
 | GET | `/api/papers` | Katalog paket publik terbit (sudah ada) |
 | GET | `/api/papers/:slug` | Satu paket, **hanya soal yang bisa dimainkan** (sudah ada) |
 
+### Auth (Better Auth) ✅
+Lihat dokumen 04 untuk daftar endpoint `/api/auth/*`.
+
+### Sistem
+| GET | `/api/health` ✅ | Publik. `{ status: 'ok' }` atau 503 bila database mati |
+| --- | --- | --- |
+
 ### Akun (`/api/me`)
-| GET | `/api/me` | User + role + kuota |
+| GET | `/api/me` ✅ | User + role + kuota scan |
 | --- | --- | --- |
 | GET/POST | `/api/me/children` | Daftar / tambah profil anak |
 | PATCH/DELETE | `/api/me/children/:id` | |
@@ -49,9 +57,10 @@ output punya skema Zod di `shared/schemas`.
 | POST | `/api/studio/papers/:id/publish` | Validasi lengkap → terbit / `in_review` |
 | POST | `/api/studio/papers/:id/duplicate` | |
 | POST | `/api/studio/media` → `/:id/complete` | Upload bertanda tangan |
-| POST | `/api/studio/scans` | Buat scan job (202) |
-| GET | `/api/studio/scans/:id` | Status + hasil per halaman |
-| POST | `/api/studio/scans/:id/retry` / `discard` | |
+| POST | `/api/studio/scans` ✅ | multipart: `files` (1 PDF atau 1–20 foto) + `title`, `subject`, `level` opsional → 202 `{ id, status, pageCount, ... }` |
+| GET | `/api/studio/scans` ✅ | 50 scan terakhir saya |
+| GET | `/api/studio/scans/:id` ✅ | Status + status per halaman + `draftPaperId` |
+| POST | `/api/studio/scans/:id/retry` ✅ / `discard` ✅ | retry hanya dari `failed`; discard ditolak saat `processing`/`published` |
 
 ### Laporan
 | GET | `/api/reports/children/:id?from=&to=` | Ringkasan anak |
@@ -65,4 +74,4 @@ output punya skema Zod di `shared/schemas`.
 | --- | --- | --- |
 | POST | `/api/admin/papers/:id/approve` / `reject` | |
 | PATCH | `/api/admin/users/:id` | Ubah role, blokir |
-| POST | `/api/internal/jobs/run` | Worker (header `Authorization: Bearer CRON_SECRET`) |
+| — | (tidak ada endpoint worker) | Pekerjaan latar lewat BullMQ di proses worker, bukan lewat HTTP |

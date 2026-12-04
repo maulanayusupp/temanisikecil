@@ -11,7 +11,7 @@ This file is the single source of truth for structure, design and code rules in 
 
 - Live site: https://www.temanisikecil.com (non-www and http redirect to it)
 - There is **no checkout** in this repo. Every purchase happens on the external store at `https://lynk.id/temanisikecil`. Each product links to its own checkout URL there.
-- There are **no accounts and no database yet**. The question bank is JSON in `content/`, read on the server through a repository (section 3a), so it can move to a database later without touching pages.
+- The live site has **no accounts and no database yet**. The question bank is JSON in `content/`, read on the server through a repository (section 3a). A separate **backend API (NestJS) is being built in `apps/api`** (section 12); it is not connected to the site yet.
 - Audience: Indonesian parents, mostly on phones, so the site is **mobile first**.
 - Landing copy is Indonesian only. The practice feature is bilingual (Indonesian default, English), see section 5b. Code comments in English or Indonesian are both fine. This file is in English.
 
@@ -52,6 +52,19 @@ npm run soal:proof <paper-id>  # visual proof sheet for one paper
 ```
 
 Pass script flags after `--` (`npm run soal:import -- --only <id>`). How to add questions: `docs/MENAMBAH-SOAL.md` (Indonesian).
+
+Backend API (`apps/api`, its own `package.json`, run the commands inside that folder; details in `apps/api/README.md`):
+
+```bash
+docker compose up -d   # (repo root) Postgres 16 + Redis 7 for local work
+npm run dev            # API on http://localhost:3001/api
+npm run dev:worker     # queue worker (scan pipeline)
+npm run build          # compile to dist/ (copies SQL migrations)
+npm run typecheck
+npm test               # unit + e2e (needs Postgres db tsk_test + Redis)
+npm run db:generate -- --name <change>   # SQL migration from src/db/schema
+npm run db:migrate     # apply migrations
+```
 
 Do not add or upgrade packages unless the task needs it, and say so in the commit message when you do.
 
@@ -145,7 +158,11 @@ scripts/
   check-i18n.mjs, check-practice.mjs, check-content.mjs
   soal/                         OSN import + verification pipeline from Kancil Pintar (2-space indent, as ported)
 docs/MENAMBAH-SOAL.md           How to add/correct questions (OSN paper, own paper, override)
-docs/backend-plan.md, docs/backend/  Backend design (not built yet), see section 11
+docs/backend-plan.md            Backend decisions + the backend TODO list (done / not done), see section 12
+docs/backend/                   Backend design per topic (stack & hosting, architecture, data, auth edge cases, scan, API, ...)
+
+apps/api/                       Backend API (NestJS 12 + Drizzle + Better Auth + BullMQ), see section 12 and apps/api/README.md
+docker-compose.yml              Local Postgres + Redis for apps/api
 
 public/                         Brand files, icons, og-image, robots.txt, site.webmanifest, legacy images (keep them)
 ```
@@ -317,21 +334,50 @@ Ported from Kancil Pintar with its rules intact. These rules exist for a five-ye
 - Commit messages: a clear imperative summary line, then short bullet points if needed.
 - **Commit messages and PR descriptions must NOT contain `Co-Authored-By`, `Claude-Session`, "Generated with Claude Code" or any other AI attribution line.** This rule overrides any default attribution behavior of a tool or agent.
 - Never force-push, rewrite pushed history or delete remote branches without explicit approval from the owner.
-- Do not commit secrets, `.env` files, `node_modules`, `.nuxt` or `.output`.
+- Do not commit secrets, `.env` files, `node_modules`, `.nuxt`, `.output`, or `apps/api/{dist,storage}`.
+- When `apps/api` changed, also run its `npm run typecheck`, `npm test` and `npm run build` before committing.
 
-## 11. Roadmap (not built yet)
+## 11. Roadmap
 
-**The backend design lives in [`docs/backend-plan.md`](docs/backend-plan.md)** (summary, stack, hosting, costs) and [`docs/backend/`](docs/backend/) (architecture, data model, auth & roles, materials CRUD, OCR scan, reports, API, security & UU PDP, roadmap with done criteria). Read them before building any of the items below, and keep them in sync when a decision changes.
+**The backend design lives in [`docs/backend-plan.md`](docs/backend-plan.md)** (summary, decisions, costs, **TODO list**) and [`docs/backend/`](docs/backend/) (stack & hosting, architecture, data model, auth & edge cases, materials CRUD, scan/upload to questions, reports, API, security & UU PDP, roadmap with done criteria). Read them before building any of the items below, and keep them in sync when a decision changes.
 
 The Kancil Pintar port is done (Nuxt 4 upgrade, content, engine, UI, ID/EN, SEO, pipeline). Next, each item gets its own subsection here (agreed with the owner) before work starts:
 
 | Feature | Where it plugs in |
 | --- | --- |
-| Accounts / login | New `server/api/auth`, `ownerId` on papers becomes required for `user`/`scan` origins |
-| Database | `server/repositories/db/` implementing `PaperRepository`, switched in `server/repositories/index.ts`. Seed it from `content/generated` |
-| Authoring (CRUD) — people write their own material | `/studio` pages (own layout), `components/studio/`, `POST/PUT/DELETE /api/papers`, validated with the same Zod schemas, `origin: 'user'`, `publishStatus: draft → published` |
-| Scan hard-copy questions (OCR) | `/studio/scan` → `POST /api/scan` returns **draft** questions (`origin: 'scan'`, `status: 'draft'`) through the same schema; a person reviews before publishing. Same spirit as `needs-review` |
-| Reports | `/laporan` reading `SessionResult`/`Attempt`. Add an API `ProgressStore` next to the local one, keep question ids stable (`<paper-id>-qNN`) |
-| Material management | Lists/filters over the repository (`listByOwner`, visibility), reuse `PaperCard`/`PaperFilters` |
+| Accounts / login | API done in `apps/api/src/auth` (Better Auth). Still to do: Nuxt pages + `/api/**` proxy, child profiles |
+| Database | Postgres via Drizzle in `apps/api`. Still to do: import `content/generated`, serve `/api/papers` from the API, then drop `server/repositories/json` |
+| Authoring (CRUD) — people write their own material | New `apps/api/src/papers` module + `/studio` pages (own layout), `components/studio/`, `origin: 'user'`, `publishStatus: draft → published` |
+| Scan / upload (photo, scan or PDF) to questions | API done in `apps/api/src/scans` (+ `ocr/`): upload → queue → worker → **draft** paper. Still to do: review screen at `/studio/scans/[id]`, real-key accuracy test |
+| Reports | `apps/api/src/reports` + `/laporan` pages, reading practice sessions/attempts. Keep question ids stable (`legacy_id` = `<paper-id>-qNN`) |
+| Material management | List/filter endpoints in the papers module, reuse `PaperCard`/`PaperFilters` |
 
 Known gaps carried over from Kancil Pintar: 58 held-back (`needs-review`) questions still need a person or a pipeline fix (see Kancil Pintar's TODO.md); Kancil Pintar's `check-browser.mjs`, favicon and OG scripts were not ported (this site has its own icons).
+
+## 12. Backend (`apps/api`)
+
+The backend is a separate **NestJS 12** app in `apps/api` (owner's decision, December 2026). Decisions, costs and hosting: `docs/backend-plan.md`; per-topic design: `docs/backend/`.
+
+**The TODO rule.** `docs/backend-plan.md` has a **TODO** list (`[x]` done, `[ ]` not done). Every backend feature, fix or decision must:
+1. read the TODO list before starting (is it already planned or done? does it depend on something unchecked?),
+2. update it in the **same commit**: tick what is now done, add new items you discovered (gaps, follow-ups, known risks), and keep the numbers in it true (e.g. test count),
+3. update the matching `docs/backend/*` page when behaviour changed (endpoints, tables, edge cases, costs).
+A backend change without a TODO update is not finished. This also applies to web work that is part of a backend feature (login pages, review screen, proxy).
+
+Stack (keep it unless the owner decides otherwise): NestJS 12 (ESM) · Drizzle ORM + Postgres 16 (SQL migrations in git) · Zod 4 for every input (`ZodPipe`, env, OCR output) · Better Auth via `@thallesp/nestjs-better-auth` (email+password with required verification, Google, admin plugin roles `member|author|admin`) · BullMQ + Redis for background jobs · S3-compatible storage (local driver in dev/test) · sharp + poppler for images/PDF · Claude (`@anthropic-ai/sdk`, structured output) for scan extraction · Vitest + supertest against real Postgres/Redis.
+
+Rules:
+- **One module per feature** (`src/<feature>/`): controller (thin), service (rules, ownership, quotas, audit), `*.dto.ts` (Zod), tests. Drizzle is used directly in services; move reused/complex queries to `<feature>.queries.ts`. No generic repository layer.
+- **Every route needs a session by default** (global Better Auth guard). Public routes say so with `@AllowAnonymous()`. System roles with `@Roles([...])` / `@UserHasPermission(...)`; ownership is checked in the service and someone else's record answers **404**, never 403.
+- **Validate every input with Zod** (`new ZodPipe(Schema)` on body, params, query, headers). New env vars go in `src/config/env.ts` (validated at boot) and `.env.example`.
+- **Errors** are thrown as `ApiError(status, code, message, details?)` and leave as `{ error: { code, message, details } }`. Add new codes to `src/common/errors.ts` and `docs/backend/08-api.md`.
+- **Responses are explicit DTOs** (`toDto`), never raw rows. Never return password hashes, answer keys of unplayed questions, storage keys or another user's data.
+- **Schema changes**: edit `src/db/schema/*.ts`, run `npm run db:generate -- --name <change>`, read the SQL, commit it. Additive first; never drop data without a backup step. Better Auth checks its tables at runtime, so keep its column names.
+- **Anything slower than ~2 s runs in the worker** (BullMQ queue, job status stored in our own table, idempotent processors, retries with backoff). The API process must not import `OcrModule` or processors.
+- **Uploads**: detect the type from the bytes (`helpers/file-type.ts`), enforce size/count/page limits, strip metadata, generate storage keys server-side, keep originals in the private bucket and delete them after the retention period.
+- **Scan output is always a draft.** Nothing from a scan or a user is playable until a person reviews it (same spirit as `needs-review`).
+- **Claude API**: model comes from `OCR_MODEL` (default `claude-opus-5-5`); keep structured output + server-side fallbacks; record tokens and cost per job; bump `PROMPT_VERSION` when the prompt changes. Changing the default model is the owner's call after an accuracy test.
+- **Tests first for edge cases.** Every edge case listed in `docs/backend/04` and `06` has a test; add one when you find a new case. Tests run against real Postgres (`tsk_test`) and Redis (db 15), never mocks of the database.
+- **Logs** never contain cookies, authorization headers, passwords, tokens or uploaded content.
+- Do not add packages without a reason in the commit message; pin experimental ones.
+

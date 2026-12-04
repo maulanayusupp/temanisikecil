@@ -7,94 +7,106 @@ belum pajak.
 
 | Lapisan | Pilihan | Catatan |
 | --- | --- | --- |
-| Frontend + API | Nuxt 4 (Vue 3.5, Nitro), TypeScript | Sudah dipakai. API = file di `server/api/**` |
-| Validasi | Zod 4 (`shared/schemas`) | Dipakai server, script, form. Jangan di-import sebagai nilai di `app/` (bundle) |
-| Database | PostgreSQL 15+ (Supabase) | Akses dari server saja, lewat Drizzle. Tidak memakai Supabase client di browser |
-| ORM / migrasi | Drizzle ORM + drizzle-kit | Skema di `server/db/schema/*.ts`, migrasi SQL di `server/db/migrations` (masuk git) |
-| Auth | Better Auth + modul Nuxt (`nuxt-modules/better-auth`) | Tabel user/session di Postgres kita. Google OAuth + email (magic link / password) |
-| File | Supabase Storage (S3-compatible) | Bucket `media-public` (materi publik, lewat CDN) dan `media-private` (draf, scan, materi privat; URL bertanda tangan) |
-| Gambar | `sharp` di server untuk resize/crop ke WebP | Sama seperti pipeline OSN sekarang |
-| OCR | Claude API (vision, structured output) | Haiku 5.5 sebagai default, Sonnet 5.5 untuk coba ulang. Lihat dokumen OCR |
-| Email | Resend / Postmark (salah satu) | Untuk magic link & notifikasi. Paket gratisnya cukup di awal |
-| Monitoring | Sentry (gratis), log Vercel, uptime check (mis. Better Stack/UptimeRobot gratis) | |
-| Test | Vitest (unit, repository dengan DB test), Playwright (alur utama), script `npm run check` yang sudah ada | |
-| CI | GitHub Actions: build, typecheck, check, test, `drizzle-kit migrate` ke staging | Produksi dimigrasi saat rilis |
+| Runtime | Node.js 24 LTS | Sama untuk web dan API |
+| Frontend | Nuxt 4 (root repo, nanti `apps/web`) | Tidak menyentuh database; memanggil API |
+| Backend | **NestJS 12** (`apps/api`), ESM | Modul per fitur: `auth`, `scans`, `me`, `health`, nanti `papers`, `children`, `reports` |
+| Proses | `dist/main.js` (HTTP) dan `dist/worker.js` (antrean) dari satu image | Worker bisa diskalakan terpisah |
+| ORM / migrasi | Drizzle ORM 0.45 + drizzle-kit | Skema di `apps/api/src/db/schema`, SQL migrasi di `src/db/migrations` (masuk git) |
+| Validasi | Zod 4 (`ZodPipe`, env, hasil OCR) | |
+| Auth | Better Auth 1.7 + `@thallesp/nestjs-better-auth` | Guard global: semua rute butuh login kecuali `@AllowAnonymous()` |
+| Antrean | BullMQ 6 + Redis 7 (`@nestjs/bullmq`) | Prefix `tsk`. Job: `process-scan`, `sweep-scans` (tiap 10 menit) |
+| File | `local` atau S3-compatible (`@aws-sdk/client-s3`) | Supabase Storage / Cloudflare R2 |
+| Gambar & PDF | `sharp` + poppler-utils (`pdfinfo`, `pdftoppm`) | poppler wajib ada di image worker (sudah di Dockerfile) |
+| OCR | Claude API (`@anthropic-ai/sdk`), structured output | Default `claude-opus-5-5`, lihat dokumen 06 |
+| Email | Driver `log` (dev) / Resend (HTTP API) | |
+| Log | nestjs-pino (JSON), cookie & authorization disensor | |
+| Keamanan HTTP | helmet, `trust proxy`, throttler per user/IP, Better Auth rate limit (di Postgres) | |
+| Test | Vitest + supertest + Postgres & Redis asli | `npm test` di `apps/api` |
 
-### Kenapa bukan…
+### Kenapa NestJS (dan pilihan di dalamnya)
 
-- **Backend terpisah (Laravel/Express/NestJS):** dua repo, dua deploy, tipe ditulis dua kali. Nitro sudah cukup untuk API, job, dan cron. Bisa dipecah nanti kalau benar-benar perlu.
-- **Supabase Auth + akses langsung dari browser (RLS):** cepat di awal, tapi logika izin tersebar di policy SQL dan data user terkunci di Supabase. Dengan semua akses lewat server, izin ada di satu tempat (TypeScript) dan mudah dites. RLS tetap dinyalakan sebagai pengaman kedua (deny-all untuk role `anon`).
-- **Firebase/Firestore:** data laporan (agregasi, join) jauh lebih mudah di SQL.
-- **Prisma:** bagus, tapi lebih berat (engine) dan kurang cocok di serverless/edge dibanding Drizzle.
-- **@nuxtjs/i18n:** sudah diputuskan sebelumnya (menambah ~30 KB ke halaman jualan).
+- **NestJS** dipilih pemilik setelah membandingkan Laravel, AdonisJS, dan NestJS. Kelebihan: TypeScript (sama dengan Nuxt), struktur modul yang tegas, ekosistem dan dokumentasi paling besar di Node, mudah mencari developer.
+- **Drizzle vs Prisma:** Drizzle dipilih karena skema dan query dekat ke SQL (laporan butuh agregasi), ringan di worker, dan tipe/skema bisa dibuat ke Zod. Prisma juga layak; pindah nanti mahal, jadi keputusan ini sebaiknya tetap.
+- **Zod vs class-validator:** satu pustaka validasi untuk API, web, script, dan hasil OCR. NestJS 12 juga mendukung Standard Schema, jadi Zod bukan pilihan pinggiran.
+- **Better Auth vs Passport/JWT buatan sendiri:** verifikasi email, reset kata sandi, rate limit, CSRF, penautan Google yang aman, sesi yang bisa dicabut, role/ban sudah jadi dan teruji. Risiko: integrasi NestJS-nya buatan komunitas (bukan resmi); versinya dikunci dan ada test e2e untuk perilaku yang kita andalkan.
+- **BullMQ:** standar de facto antrean di Node, didukung resmi oleh NestJS, punya retry, backoff, dan job terjadwal.
 
 ## Hosting: rekomendasi
 
-**Vercel Pro + Supabase Pro (Singapura).**
+API dan worker adalah **proses Node yang selalu hidup** + butuh Redis. Itu
+tidak cocok dengan serverless murni (Vercel Functions, Cloudflare Workers).
 
-| Layanan | Paket | Harga | Yang didapat (ringkas) |
+### Opsi A (disarankan): Railway + Supabase
+
+Satu proyek Railway di region **Singapura**: service `web` (Nuxt), `api`,
+`worker`, `redis`, semua dari repo yang sama.
+
+| Layanan | Paket | Harga | Catatan |
 | --- | --- | --- | --- |
-| Vercel | Pro | $20/bln per anggota tim | Preview per branch, fungsi sampai 300 dtk (bisa 800), log 1 hari, firewall. Paket Hobby untuk proyek pribadi non-komersial, situs jualan sebaiknya di Pro |
-| Supabase | Pro | mulai $25/bln | DB 8 GB, storage 100 GB, egress 250 GB, 100 ribu MAU auth, backup harian 7 hari, **tidak di-pause** |
-| Claude API | bayar pakai | ± $0,001/halaman (Haiku 5.5), ± $0,02/halaman (Sonnet 5.5) | Perkiraan untuk 1 foto halaman soal (± 1.600 token masuk, 1.500 keluar) |
-| Email | gratis di awal | $0 | |
-| Sentry | Developer (gratis) | $0 | |
+| Railway | Pro | $20/bln, termasuk pemakaian $20 | Ditagih per CPU ($20/vCPU-bulan) dan RAM ($10/GB-bulan). Empat service kecil yang sepi biasanya masih di dalam $20; worker saat memproses scan memakai lebih banyak RAM |
+| Supabase | Pro | mulai $25/bln | Postgres 8 GB, storage 100 GB, backup harian 7 hari, tidak di-pause |
+| Claude API | bayar pakai | ± $0,04/halaman (Opus 5.5) | Lihat dokumen 06 |
+| Email (Resend), Sentry | paket gratis | $0 | |
 
-**Total ± $45–55/bulan** untuk awal. Yang membesar seiring pemakaian: storage
-gambar, egress, dan jumlah halaman yang di-scan.
+**Total ± $45–60/bulan** + OCR.
 
-Supabase **Free** cukup untuk staging/pengembangan, tapi **jangan untuk
-produksi**: proyek di-pause setelah 1 minggu tidak aktif dan tidak ada backup.
+### Opsi B: Render
 
-### Alternatif hemat: Cloudflare
+Region Singapura. Workspace Hobby $0; service web/api/worker masing-masing
+mulai $7/bln (512 MB), Key Value (Redis) mulai $10/bln → ± $31 + Supabase Pro
+≈ **$55–60/bulan**. Biaya lebih bisa ditebak, tapi tidak lebih murah.
 
-| Layanan | Harga |
-| --- | --- |
-| Workers Paid | $5/bln (10 juta request, tanpa biaya egress) |
-| R2 (file) | 10 GB gratis, lalu $0,015/GB-bulan, egress gratis |
-| Supabase Pro (DB) | $25/bln (tetap) |
+### Opsi C: satu VPS (Docker Compose)
 
-± $30–35/bulan. Nuxt mendukung preset `cloudflare-module`. Yang perlu
-diperhatikan: koneksi ke Postgres lewat Hyperdrive atau driver HTTP, `sharp`
-tidak jalan di Workers (resize gambar harus di layanan lain atau di browser),
-batas CPU per request. Cocok kalau biaya jadi prioritas; Vercel lebih sederhana
-untuk mulai.
+VPS 2 vCPU / 4 GB (mis. DigitalOcean Singapura atau penyedia Indonesia)
+± $15–30/bulan menjalankan web, api, worker, Postgres, Redis. Paling murah dan
+bisa di Indonesia, tapi **backup, update keamanan, dan pemantauan diurus
+sendiri**. Cocok kalau UU PDP mewajibkan data di dalam negeri.
+
+### Kalau situs Nuxt tetap di tempat sekarang (atau di Vercel)
+
+Bisa. Nuxt meneruskan `/api/**` ke URL API. Yang baru hanya api + worker +
+Redis di Railway/Render.
 
 ### Kalau data harus di Indonesia
 
-Supabase belum punya region Jakarta. Kalau hasil pemeriksaan hukum mewajibkan
-data disimpan di Indonesia, opsinya: Postgres terkelola di cloud lokal atau AWS
-Jakarta (`ap-southeast-3`), dengan aplikasi Nuxt di VPS/kontainer Node
-(`node-server` preset, yang sudah jadi target build sekarang). Desain di sini
-tetap berlaku karena akses data lewat Drizzle/Postgres biasa.
+Supabase belum punya region Jakarta. Opsinya Postgres terkelola di cloud lokal
+atau AWS Jakarta (`ap-southeast-3`) + Opsi C. Kode tidak berubah (Postgres
+biasa + S3).
 
 ## Hosting situs sekarang
 
-Belum diketahui dari sisi pengembang (situs tidak bisa diakses dari lingkungan
-kerja ini). Build sekarang memakai preset `node-server` dan ada
-`server/middleware/redirect.ts` (www + https). Langkah migrasi ke Vercel:
+Belum diketahui (situs tidak bisa diakses dari lingkungan kerja ini). Build
+web memakai preset `node-server`, jadi bisa jalan di platform Node mana pun.
+Langkah pindah ke Railway:
 
-1. Import repo GitHub di Vercel, framework Nuxt terdeteksi otomatis.
-2. Set region fungsi `sin1` dan environment variable (lihat di bawah).
-3. Tambahkan domain `www.temanisikecil.com` dan `temanisikecil.com` di Vercel; atur redirect non-www → www di Vercel (middleware redirect boleh tetap, untuk hosting lain).
-4. Turunkan TTL DNS sehari sebelumnya, pindahkan DNS, cek sitemap, gtag, dan checkout link.
+1. Buat proyek, sambungkan repo GitHub. Service `web` (root repo), `api` dan `worker` (Dockerfile `apps/api/Dockerfile`, perintah `node dist/main.js` / `node dist/worker.js`), plugin Redis.
+2. Isi environment variable (di bawah). Langkah pre-deploy service `api`: `npm run db:migrate:prod`.
+3. Domain `www.temanisikecil.com` + `temanisikecil.com` ke service `web`. API cukup di jaringan privat Railway; domain publik `api.` hanya kalau aplikasi HP sudah ada.
+4. Turunkan TTL DNS sehari sebelumnya, pindahkan DNS, cek sitemap, gtag, dan link checkout.
 
 ## Lingkungan
 
-| Lingkungan | App | Database | Data |
+| Lingkungan | Web | API + worker | Database / Redis |
 | --- | --- | --- | --- |
-| Lokal | `npm run dev` | Postgres lokal (Docker) atau Supabase staging | Seed dari `content/generated` |
-| Preview (per PR) | Vercel Preview | Supabase staging | Seed + data uji |
-| Produksi | Vercel Production (`main`) | Supabase Pro | Data asli |
+| Lokal | `npm run dev` (root) | `npm run dev` + `npm run dev:worker` (`apps/api`) | `docker compose up -d` (Postgres 16 + Redis 7) |
+| Test | | `npm test` | DB `tsk_test`, Redis db 15 |
+| Preview | Railway PR environment | sama | Supabase staging |
+| Produksi | `main` | `main` | Supabase Pro + Redis Railway |
 
-Environment variable (nama, bukan nilai; disimpan di Vercel, tidak pernah di git):
-`DATABASE_URL` (pooler, port 6543, mode transaksi), `DATABASE_URL_DIRECT`
-(untuk migrasi), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server
-saja), `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `SENTRY_DSN`, `CRON_SECRET`.
+Environment variable API (nama saja; daftar lengkap dan default di
+`apps/api/src/config/env.ts` dan `.env.example`):
+`NODE_ENV`, `PORT`, `APP_URL`, `TRUSTED_ORIGINS`, `TRUST_PROXY_HOPS`,
+`DATABASE_URL` (pooler), `DATABASE_URL_DIRECT` (migrasi), `REDIS_URL`,
+`BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+`ADMIN_EMAILS`, `MAIL_DRIVER`, `MAIL_FROM`, `RESEND_API_KEY`,
+`STORAGE_DRIVER`, `S3_*`, `OCR_PROVIDER`, `ANTHROPIC_API_KEY`, `OCR_MODEL`,
+`SCAN_MAX_FILE_MB`, `SCAN_MAX_FILES`, `SCAN_MAX_PAGES`.
 
 ## Rilis & migrasi
 
-- Migrasi hanya **menambah** dulu (kolom baru nullable, tabel baru), deploy kode yang memakainya, baru bersihkan yang lama di rilis berikutnya. Tidak ada migrasi yang menghapus data tanpa backup.
-- `main` = produksi. Setiap PR mendapat preview. Migrasi staging otomatis di CI, produksi dijalankan saat rilis (`npm run db:migrate` dengan `DATABASE_URL_DIRECT`).
-- Backup: harian bawaan Supabase Pro (7 hari) + `pg_dump` mingguan ke bucket terpisah (disimpan 3 bulan). Uji restore sekali tiap kuartal.
+- Ubah skema di `src/db/schema`, lalu `npm run db:generate -- --name <perubahan>`; periksa SQL-nya sebelum commit.
+- Migrasi hanya **menambah** dulu (kolom baru nullable, tabel baru), deploy kode yang memakainya, baru bersihkan yang lama di rilis berikutnya.
+- Migrasi dijalankan **sekali per deploy** (pre-deploy), bukan saat setiap instance start.
+- Worker di-restart setelah API supaya memakai kode yang sama; worker menyelesaikan job yang sedang jalan saat SIGTERM.
+- Backup: harian Supabase Pro (7 hari) + `pg_dump` mingguan ke bucket terpisah (3 bulan). Uji restore tiap kuartal.

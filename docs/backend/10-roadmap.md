@@ -1,38 +1,42 @@
 # 10. Roadmap & kriteria selesai
 
-Setiap fase dirilis sendiri. "Selesai" berarti: build, typecheck, `npm run
-check`, test lolos, dicek di HP 390 px, dokumen & halaman legal diperbarui.
+Daftar pekerjaan rinci (sudah/belum) ada di **TODO** di
+[`../backend-plan.md`](../backend-plan.md#todo). Dokumen ini hanya
+menjelaskan urutan fase dan kapan sebuah fase dianggap selesai.
 
-## B0 — Database tanpa perubahan tampilan (± 1 minggu)
-- Proyek Supabase staging + produksi (Singapura), Drizzle, migrasi awal, `db:seed:osn`.
-- `server/repositories/db` memenuhi `PaperRepository`; script `db:compare` membuktikan hasil identik untuk 60 paket.
-- Deploy di Vercel (preview + produksi) dengan region `sin1`.
-- **Selesai kalau**: situs produksi membaca dari Postgres, halaman tidak berubah, `/api/papers` sama persis.
+Setiap fase dirilis sendiri. "Selesai" berarti: build web + API, typecheck,
+`npm run check` (web), `npm test` (API) lolos, dicek di HP 390 px, TODO dan
+dokumen diperbarui, halaman legal diperbarui bila perlu.
 
-## B1 — Akun & profil anak (± 1–2 minggu)
-- Better Auth (Google + email), halaman masuk, `/account`, profil anak.
-- Sesi latihan tersimpan di server bila login; impor catatan lokal; lanjutkan latihan lintas perangkat.
-- Kebijakan privasi & syarat diperbarui; persetujuan orang tua saat membuat profil anak.
-- **Selesai kalau**: login di HP lalu laptop menampilkan riwayat yang sama; tanpa login semuanya tetap jalan seperti sekarang.
+## B0 — Fondasi & database tanpa perubahan tampilan
+- ✅ Boilerplate `apps/api` (NestJS, Drizzle, Better Auth, BullMQ, storage, test).
+- Monorepo: Nuxt ke `apps/web`, npm workspaces, `packages/shared`.
+- Hosting staging (Railway + Supabase staging), CI.
+- Impor 60 paket ke Postgres; `GET /api/papers` di NestJS identik dengan API Nuxt lama; Nuxt memakai proxy `/api/**`.
+- **Selesai kalau**: situs produksi membaca katalog dari Postgres lewat API baru, tampilan tidak berubah.
 
-## B2 — Studio materi (± 2 minggu)
+## B1 — Akun & profil anak
+- ✅ Better Auth di API dengan edge case utama + test.
+- Halaman masuk/daftar/lupa sandi di Nuxt, email sungguhan, profil anak, sesi latihan di server, impor catatan lokal, hapus akun lengkap.
+- **Selesai kalau**: login di HP lalu laptop menampilkan riwayat yang sama; tanpa login semua tetap jalan seperti sekarang.
+
+## B2 — Studio materi
 - CRUD paket & soal, upload gambar, pratinjau, terbit private/unlisted, ajukan publik → admin.
-- Validasi terbit sama dengan `soal:manual`.
 - **Selesai kalau**: guru membuat paket 10 soal bergambar dari HP dan anak bisa mengerjakannya lewat link.
 
-## B3 — Scan OCR (± 2 minggu + waktu uji)
-- Upload, job, ekstraksi Claude, potong gambar, layar review, kuota, pencatatan biaya.
-- Set uji 30–50 foto; ukur akurasi.
-- **Selesai kalau**: target akurasi di dokumen 06 tercapai pada set uji, dan tidak ada jalur yang menerbitkan tanpa review.
+## B3 — Scan / upload jadi soal
+- ✅ Upload, antrean, worker, helper, ekstraksi Claude, draf otomatis, retensi file.
+- Uji dengan kunci API sungguhan, set uji + ukur akurasi, layar review, persetujuan pengguna.
+- **Selesai kalau**: target akurasi di dokumen 06 tercapai, dan tidak ada jalur yang menerbitkan tanpa review.
 
-## B4 — Laporan (± 1–2 minggu)
-- Laporan anak (ringkasan, per mata pelajaran/level, soal sering salah), statistik paket untuk pembuat materi, ekspor CSV.
+## B4 — Laporan
+- Laporan anak, statistik paket, ekspor CSV/PDF.
 - **Selesai kalau**: angka laporan cocok dengan perhitungan manual dari data uji.
 
 ## B5 — Manajemen materi lanjut
-- Koleksi, duplikat, bagikan, arsip/hapus terjadwal, impor/ekspor JSON; awal fitur kelas/sekolah (organisasi).
+- Koleksi, duplikat, bagikan, arsip/hapus terjadwal, impor/ekspor JSON; awal fitur kelas/sekolah.
 
 ## Di luar cakupan sekarang
-- Pembayaran/langganan (kolom `plan` sudah disiapkan).
-- Aplikasi mobile native (situs sudah mobile-first; PWA bisa jadi langkah berikutnya).
-- Tipe soal selain pilihan ganda (skema `type` sudah disiapkan).
+- Pembayaran/langganan (kolom `plan` sudah ada).
+- Aplikasi mobile native (API sudah siap untuk guard token; PWA bisa jadi langkah berikutnya).
+- Tipe soal selain pilihan ganda (kolom `type` sudah ada).

@@ -27,17 +27,18 @@
 
 ## Keamanan aplikasi
 
-- **Semua akses data lewat server.** Browser tidak memegang kunci database. `SUPABASE_SERVICE_ROLE_KEY` hanya di server. RLS dinyalakan dengan deny-all untuk `anon`/`authenticated` sebagai lapisan kedua.
-- **Izin dicek di server** di setiap handler (`can()`), tidak pernah mengandalkan sembunyi tombol di UI. Test untuk "user A tidak bisa membaca anak/paket privat user B".
-- **Validasi input** dengan Zod di setiap endpoint; batas panjang teks dan jumlah soal/pilihan.
+- **Semua akses data lewat API NestJS.** Browser tidak memegang kunci database atau storage. Kunci S3 hanya di API/worker. Kalau memakai Supabase, RLS dinyalakan dengan deny-all untuk `anon`/`authenticated` sebagai lapisan kedua.
+- **Izin dicek di server**: role lewat Better Auth (`@Roles`, `@UserHasPermission`), kepemilikan di service (milik orang lain = 404), tidak pernah mengandalkan sembunyi tombol di UI. Test untuk "user A tidak bisa membaca anak/paket privat user B".
+- **Validasi input** dengan Zod (`ZodPipe`) di setiap endpoint, env divalidasi saat start; batas panjang teks dan jumlah soal/pilihan.
 - **Skor dihitung di server** dari kunci jawaban; kunci tidak dikirim ke browser sebelum soal dijawab untuk sesi yang tersimpan di akun (latihan publik tanpa akun boleh tetap seperti sekarang).
-- **Upload**: signed URL berumur pendek, cek tipe dari isi file, batas ukuran, hapus EXIF, ubah ke WebP. Tidak ada SVG dari pengguna (bisa berisi skrip).
-- **Rate limit**: login, upload, scan, dan endpoint tulis (per user + per IP hash).
-- **Header keamanan**: CSP (izinkan Google Fonts, gtag, Supabase storage), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`. Bisa memakai modul `nuxt-security`.
-- **CSRF**: cookie `SameSite=Lax` + Better Auth origin check; endpoint tulis hanya menerima JSON.
-- **Rahasia** hanya di environment variable Vercel; rotasi kalau ada yang bocor. Tidak ada `.env` di git (sudah di `.gitignore`).
+- **Upload**: cek tipe dari isi file (bukan nama), batas ukuran/jumlah/halaman, hapus EXIF/GPS, ubah ke WebP, tolak bom dekompresi, kunci storage dibuat server (bukan dari nama file). Tidak ada SVG dari pengguna (bisa berisi skrip). Detail: dokumen 06.
+- **Rate limit**: Better Auth (login/daftar/reset, di Postgres) + throttler NestJS per user (atau per IP bila belum login; penting karena banyak pengguna seluler berbagi IP).
+- **Header keamanan**: helmet di API (HSTS, nosniff, frame, referrer). CSP halaman diatur di Nuxt (izinkan Google Fonts, gtag).
+- **CSRF**: cookie `SameSite=Lax` + pemeriksaan `Origin` Better Auth (dipaksa aktif juga di test).
+- **Rahasia** hanya di environment variable platform hosting; rotasi kalau ada yang bocor. Tidak ada `.env` di git (sudah di `.gitignore`).
 - **Dependensi**: Dependabot/Renovate + `npm audit` di CI (saat ini ada peringatan audit dari dependensi lama yang perlu dibereskan).
-- **Audit log** untuk aksi penting (publish, hapus, ubah role).
+- **Audit log** untuk aksi penting (scan dibuat ✅; nanti publish, hapus, ubah role).
+- **Log** JSON tanpa cookie, header authorization, atau isi upload.
 - **Backup & pemulihan**: lihat dokumen 01. Uji restore tiap kuartal.
 
 ## Hak pengguna
@@ -48,6 +49,6 @@
 
 ## Yang harus ikut diperbarui saat backend rilis
 
-- `/kebijakan-privasi`: akun, profil anak, penyimpanan di Supabase (Singapura), OCR lewat Anthropic (AS), email, retensi, hak pengguna, kontak.
+- `/kebijakan-privasi`: akun, profil anak, penyimpanan di Supabase (Singapura), scan lewat Anthropic (AS), email, retensi (file scan 30 hari), hak pengguna, kontak.
 - `/syarat-ketentuan`: aturan materi buatan pengguna (hak cipta: hanya unggah soal yang boleh dipakai, larangan konten tidak pantas, moderasi).
 - `/compliance` (kedua bahasa).

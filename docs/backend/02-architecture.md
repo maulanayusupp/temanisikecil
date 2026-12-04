@@ -3,89 +3,82 @@
 ## Gambaran besar
 
 ```
-Browser (Nuxt app)
-  │  fetch /api/** (cookie sesi httpOnly)
+Browser
+  │  https://www.temanisikecil.com/...       halaman
+  │  https://www.temanisikecil.com/api/...   data (cookie sesi httpOnly)
   ▼
-Nitro server (Vercel Functions, sin1)
-  ├─ server/middleware      auth context, rate limit, redirect
-  ├─ server/api/**          handler tipis: validasi (Zod) → service → respons
-  ├─ server/services/**     aturan bisnis (izin, alur draft→publish, skor, laporan)
-  ├─ server/repositories/** akses data (Drizzle) — satu-satunya yang menyentuh DB
-  ├─ server/jobs/**         pekerjaan berat (OCR, ekspor) yang dipanggil worker
-  └─ server/lib/**          storage, email, claude, sentry
-        │                     │                    │
-        ▼                     ▼                    ▼
-  Supabase Postgres     Supabase Storage      Claude API
+Nuxt (web, SSR)
+  └─ proxy /api/** ───────────────┐   SSR memanggil API lewat alamat internal
+                                  │   dan meneruskan header cookie
+                                  ▼
+NestJS api (apps/api, dist/main.js)          NestJS worker (dist/worker.js)
+  ├─ /api/auth/*   Better Auth                 └─ BullMQ consumer "scans"
+  ├─ guard global (sesi) + throttler                ├─ process-scan → ScanPipeline
+  ├─ controllers  (tipis, ZodPipe)                  └─ sweep-scans (tiap 10 menit)
+  ├─ services     (aturan bisnis, kepemilikan)          │
+  └─ Drizzle      (db/schema)                           │
+        │              │               │                │
+        ▼              ▼               ▼                ▼
+   Postgres       Redis (BullMQ)   Storage (S3)     Claude API
 ```
 
-Aturan lapisan (sama dengan AGENTS.md bagian 3a, diperluas):
+### Cara Nuxt memanggil API
 
-1. **Handler API tipis.** Baca input → `Schema.parse` → panggil service → kembalikan DTO. Tidak ada query di handler.
-2. **Service memegang aturan.** Izin (`can(user, 'paper:update', paper)`), transisi status, efek samping (audit log, email).
-3. **Repository memegang query.** Satu file per agregat (`paper.repository.ts`, `session.repository.ts`). Mengembalikan tipe dari `shared/schemas`, bukan baris mentah Drizzle.
-4. **Komponen tidak pernah memanggil fetch sendiri.** Lewat composable (`useCatalog`, `usePaper`, nanti `useMyPapers`, `useReports`).
-5. **Tipe mengalir dari Zod.** Input dan output setiap endpoint punya skema di `shared/schemas`.
+1. Browser hanya bicara ke domain web. Nuxt meneruskan `/api/**` ke API (`routeRules` proxy atau handler kecil). Satu domain: **tanpa CORS**, cookie tetap first-party dan `SameSite=Lax`.
+2. SSR memanggil API lewat alamat internal dan meneruskan cookie pengunjung.
+3. Panggilan dibungkus composable (`useCatalog`, `usePaper`, nanti `useMe`, `useScans`). Komponen tidak memanggil fetch sendiri.
+4. Tipe request/response diambil dari skema Zod bersama (`packages/shared`, setelah B0). Sampai saat itu tipe ditulis di composable mengikuti dokumen 08.
 
-## Struktur folder target
+## Aturan lapisan di API
+
+1. **Satu modul per fitur** (`scans/`, nanti `papers/`, `children/`, `reports/`): controller, service, dto (Zod), test.
+2. **Controller tipis:** ambil sesi (`@Session()`), validasi dengan `ZodPipe`, panggil service, kembalikan DTO. Tidak ada query di controller.
+3. **Service memegang aturan:** kepemilikan (milik orang lain = 404), transisi status, kuota, audit log, kirim job.
+4. **Drizzle langsung di service** untuk query sederhana. Query yang dipakai ulang atau rumit (laporan) dipindah ke fungsi di `<fitur>/<fitur>.queries.ts`. Tidak ada lapisan repository generik.
+5. **DTO keluar ditulis eksplisit** (`toDto`), tidak pernah mengembalikan baris DB mentah (kunci jawaban, kolom internal).
+6. **Pekerjaan > 2 detik ke worker** (OCR, ekspor, hapus file massal).
+7. **Error lewat `ApiError(status, code, message, details)`**; filter global mengubah semuanya ke bentuk `{ error: { code, message, details } }`.
+8. **Setiap edge case punya test** di `test/*.e2e.spec.ts` atau `*.spec.ts` di sebelah file.
+
+## Struktur folder
+
+Sekarang (boilerplate):
 
 ```
-server/
-  api/
-    papers/                 publik: katalog & paket terbit (sudah ada)
-    me/                     profil, anak, sesi latihan, impor catatan lokal
-    studio/papers/          CRUD materi milik user
-    studio/media/           upload gambar
-    studio/scans/           upload scan, status, draf, publish
-    reports/                laporan anak / paket / kelas
-    admin/                  moderasi materi publik, user
-    internal/               worker & cron (dilindungi CRON_SECRET)
-  middleware/
-    01.redirect.ts          (sudah ada)
-    02.auth.ts              taruh user + role di event.context
-  services/
-    papers.service.ts, practice.service.ts, scans.service.ts, reports.service.ts, permissions.ts
-  repositories/
-    types.ts                interface (sudah ada, diperluas)
-    json/                   (sudah ada) dipakai sampai B0 selesai, lalu hanya untuk test
-    db/                     implementasi Drizzle
-    index.ts                pemilih implementasi (sudah ada)
-  db/
-    client.ts               koneksi (pooler) + drizzle()
-    schema/                 tabel per domain: auth.ts, papers.ts, media.ts, practice.ts, scans.ts, audit.ts
-    migrations/             SQL hasil drizzle-kit (masuk git)
-    seed/osn.ts             impor content/generated → DB (idempoten)
-  jobs/
-    scan.job.ts             proses satu scan job
-    export.job.ts           ekspor laporan
-  lib/
-    auth.ts                 konfigurasi Better Auth
-    storage.ts              upload, signed URL, hapus
-    claude.ts               klien Claude + prompt OCR
-    rate-limit.ts, errors.ts, logger.ts
-shared/
-  schemas/                  (sudah ada) + studio.ts, scan.ts, report.ts, user.ts, api.ts (Page, ApiError)
-  constants/                (sudah ada) + roles.ts, limits.ts
-app/
-  pages/studio/**           layout `studio` (butuh login)
-  pages/reports/**          layout `practice` atau `studio`
-  pages/login.vue, account/**
-  components/studio/**, components/report/**, components/scan/**
-  features/studio/**, features/reports/**   logika murni (diff, validasi form)
+apps/api/
+  Dockerfile, .env.example, drizzle.config.ts, vitest.config.ts, README.md
+  src/
+    main.ts, worker.ts, app.module.ts, worker.module.ts, bootstrap.ts
+    config/       env.ts (Zod), config.module.ts
+    db/           client.ts, db.module.ts (token DB), migrate.ts, schema/{auth,content,scans}.ts, migrations/
+    auth/         auth.ts (Better Auth + semua opsi edge case), roles.ts (role, izin, kuota), auth.module.ts
+    common/       errors.ts, http-exception.filter.ts, zod.pipe.ts, throttler.guard.ts, current-user.ts
+    mail/         mail.service.ts (log/Resend), templates.ts
+    storage/      storage.service.ts (local/S3)
+    ocr/          ocr.types.ts, claude.provider.ts, fake.provider.ts, prompt.ts, pricing.ts
+    scans/        scans.controller.ts, scans.service.ts (upload), scan-pipeline.service.ts (worker),
+                  scans.processor.ts, scan-result.schema.ts, scans.dto.ts, helpers/{file-type,pdf,image,crop,answer-key}.ts
+    me/, health/
+  test/           setup-env.ts, global-setup.ts, helpers/, auth.e2e.spec.ts, scans.e2e.spec.ts
+docker-compose.yml   Postgres + Redis lokal (root repo)
 ```
+
+Target setelah B0 (monorepo penuh):
+
+```
+apps/web/           Nuxt (isi root sekarang: app/, i18n/, public/, server/, nuxt.config.ts)
+apps/api/           seperti di atas, + papers/, children/, practice/, reports/, admin/
+packages/shared/    @temanisikecil/shared: skema Zod (paper, question, scan, api), konstanta, utils ringan
+content/, scripts/  tetap di root
+```
+
+Aturan bundle yang sudah ada tetap: Zod tidak boleh masuk bundle browser
+(`app/` hanya `import type` dari shared).
 
 ## Pekerjaan latar (job)
 
-OCR bisa makan 10–60 detik per halaman, jadi tidak boleh di request upload.
-
-1. `POST /api/studio/scans` menyimpan file ke storage, membuat baris `scan_jobs` (`status = queued`), lalu memicu worker (`event.waitUntil(fetch('/api/internal/jobs/run'))`) dan langsung membalas `202` + id job.
-2. Worker mengambil job dengan `SELECT … FOR UPDATE SKIP LOCKED`, set `processing`, jalankan `scan.job.ts`, set `needs_review` atau `failed` (dengan `attempts` dan `last_error`).
-3. Cron Vercel tiap beberapa menit memanggil worker yang sama untuk job yang macet/gagal (maks. 3 kali coba).
-4. Browser memantau status dengan polling ringan (`GET /api/studio/scans/:id`, tiap 3 detik selama `queued/processing`).
-
-Kalau volume besar nanti, ganti pemicu dengan antrean khusus (mis. Supabase
-Queues/pgmq atau Vercel Queues) tanpa mengubah `scan.job.ts`.
-
-## Cache
-
-- Katalog publik dan paket terbit: `Cache-Control: s-maxage=300, stale-while-revalidate` di CDN + invalidasi saat publish (route rules / tag).
-- Data milik user tidak pernah di-cache di CDN (`private, no-store`).
+1. `POST /api/studio/scans` menyimpan file + baris `scan_jobs` (`uploaded`) dalam satu transaksi, lalu `queue.add('process-scan', { scanJobId }, { jobId: 'scan-<id>', attempts: 3, backoff })` dan status jadi `queued`. Balas `202`.
+2. Kalau Redis sedang mati, job tetap `uploaded`; **sweeper** (job berkala tiap 10 menit) mengantrekannya lagi.
+3. Worker mengklaim job secara atomik (`UPDATE … WHERE status IN (...) RETURNING`), jadi dua worker tidak memproses job yang sama. Job yang sudah selesai dilewati (`skipped`).
+4. Kegagalan sementara (API OCR mati) dilempar ulang → BullMQ mencoba lagi dengan jeda 30 dtk, 60 dtk, 120 dtk. Setelah percobaan terakhir: `failed` + pesan yang bisa dibaca pengguna.
+5. Browser memantau `GET /api/studio/scans/:id` tiap 3 detik selama `queued`/`processing`.

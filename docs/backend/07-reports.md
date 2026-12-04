@@ -30,6 +30,6 @@ masuk ke skor terbaik atau % per paket (aturan yang sama dengan sekarang).
 ## Teknis
 
 - Query langsung ke tabel dengan index yang tepat sudah cukup untuk awal (ribuan sesi).
-- Kalau lambat: *materialized view* `child_daily_stats` (child_id, tanggal, subject, level, answered, correct) yang di-refresh tiap jam oleh cron, atau tabel ringkasan yang di-update saat sesi selesai.
+- Kalau lambat: *materialized view* `child_daily_stats` (child_id, tanggal, subject, level, answered, correct) yang di-refresh tiap jam oleh job terjadwal di worker (BullMQ), atau tabel ringkasan yang di-update saat sesi selesai.
 - Zona waktu laporan: `Asia/Jakarta` default (disimpan per user nanti).
-- Ekspor: CSV (langsung) dan PDF (job `export.job.ts`, dirender dari halaman laporan yang sama). Grafik mengikuti design system situs.
+- Ekspor: CSV (langsung) dan PDF (job di worker, dirender dari halaman laporan yang sama). Grafik mengikuti design system situs.

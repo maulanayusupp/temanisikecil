@@ -1,7 +1,10 @@
 # 3. Model data & migrasi dari JSON
 
-PostgreSQL, dikelola Drizzle. Semua id `uuid` (v7, urut waktu) kecuali yang
-disebut. Semua tabel punya `created_at`, `updated_at` (`timestamptz`). Tabel
+PostgreSQL, dikelola Drizzle. Skema ada di `apps/api/src/db/schema/*.ts`
+(sumber kebenaran; tabel di bawah ringkasan). Nama tabel jamak `snake_case`
+(`users`, `scan_jobs`), di bawah kadang ditulis tunggal. Id tabel konten
+`uuid` (`gen_random_uuid()`); id tabel auth `text` berisi UUID dari Better Auth.
+**Status:** tabel bertanda ✅ sudah ada di migrasi `0000_init`; sisanya rencana. Semua tabel punya `created_at`, `updated_at` (`timestamptz`). Tabel
 konten punya `deleted_at` (soft delete) supaya laporan lama tetap bisa merujuk.
 
 ## Diagram ringkas
@@ -20,12 +23,15 @@ user ─┬─< child_profile ─< practice_session ─< attempt >─ question
 
 ## Tabel
 
-### Akun (dibuat Better Auth, ditambah kolom kita)
+### Akun ✅ (Better Auth + plugin admin, ditambah kolom kita)
 
 | Tabel | Kolom penting |
 | --- | --- |
-| `user` | id, name, email (unik), email_verified, image, **role** (`member` \| `author` \| `admin`), **plan** (`free`, cadangan untuk fitur berbayar), locale (`id`\|`en`), banned |
-| `session`, `account`, `verification` | Bawaan Better Auth (sesi di cookie httpOnly, akun OAuth, token verifikasi) |
+| `users` | id, name, email (unik, huruf kecil), email_verified, image, **role** (`member` \| `author` \| `admin`, default `member`), banned, ban_reason, ban_expires, **plan** (`free`), locale (`id`\|`en`) |
+| `sessions` | token (unik), expires_at, ip_address, user_agent, user_id, impersonated_by |
+| `accounts` | provider_id (`credential` = email+sandi, `google`), account_id, user_id, password (hash, hanya `credential`), token OAuth |
+| `verifications` | token verifikasi email, reset sandi, hapus akun (sekali pakai, ada kedaluwarsa) |
+| `rate_limits` | penghitung rate limit Better Auth (di Postgres agar berlaku di semua instance) |
 
 ### Anak
 
@@ -37,7 +43,7 @@ user ─┬─< child_profile ─< practice_session ─< attempt >─ question
 | level_hint (`paud`\|`tk-a`\|`tk-b`, nullable) | |
 | avatar (pilihan dari set ilustrasi, bukan foto) | |
 
-### Materi
+### Materi (✅ `papers`, `questions`, `question_options`, `media`, `question_media`; lainnya rencana)
 
 | `paper` | |
 | --- | --- |
@@ -86,13 +92,17 @@ user ─┬─< child_profile ─< practice_session ─< attempt >─ question
 | `attempt` | session_id, question_id, chosen, correct, tries (1–n), time_ms (nullable), answered_at; unik (session_id, question_id) |
 | --- | --- |
 
-### Scan
+### Scan ✅
 
-| `scan_job` | id, owner_id, status (`queued`\|`processing`\|`needs_review`\|`published`\|`failed`\|`discarded`), page_count, model, input_tokens, output_tokens, cost_usd, attempts, last_error, draft_paper_id → paper |
+| `scan_jobs` | id, owner_id, status (`uploaded`\|`queued`\|`processing`\|`needs_review`\|`published`\|`failed`\|`discarded`), title, subject, level, source_kind (`images`\|`pdf`), file_count, page_count, model, prompt_version, input_tokens, output_tokens, cost_usd, attempts, last_error, draft_paper_id, idempotency_key (unik per owner), started_at, finished_at, purge_after |
 | --- | --- |
-| `scan_page` | job_id, position, media_id (gambar asli), result (jsonb, hasil OCR tervalidasi Zod), confidence, warnings |
+| `scan_files` | job_id, position, original_name, media_id (file asli di bucket privat) |
+| `scan_pages` | job_id, position, status (`pending`\|`extracted`\|`needs_manual`\|`failed`), media_id (halaman yang sudah dinormalisasi), result (jsonb, `ScanPageResult` tervalidasi Zod), confidence, warnings, error |
 
-### Audit
+Catatan reviewer per soal (masalah dari `reviewQuestion`) disimpan di
+`papers.meta.reviewNotes[questionId]` sampai layar review dibuat.
+
+### Audit ✅
 
 | `audit_log` | id, actor_id, action (`paper.publish`, `paper.delete`, `user.role.change`, …), entity, entity_id, diff (jsonb), ip_hash, created_at |
 | --- | --- |
@@ -115,11 +125,11 @@ explanation) ditambahkan ke skema sebagai opsional dulu.
 
 ## Migrasi dari JSON (fase B0)
 
-1. `npm run db:migrate` membuat tabel di staging.
-2. `npm run db:seed:osn` membaca `content/generated/*.json` (melewati `PaperSchema.parse`) dan meng-upsert ke `paper`/`question`/`question_option`/`media`, berdasarkan `slug` dan `legacy_id` (idempoten, aman dijalankan ulang).
+1. `npm run db:migrate` (di `apps/api`) membuat tabel di staging.
+2. `npm run db:seed:content` (belum ada) membaca `content/generated/*.json` (melewati `PaperSchema.parse`) dan meng-upsert ke `paper`/`question`/`question_option`/`media`, berdasarkan `slug` dan `legacy_id` (idempoten, aman dijalankan ulang).
 3. Gambar `public/soal/**` **tetap** di `public/` dulu (sudah di CDN). `media.storage_key` menyimpan path publik; dipindah ke storage nanti kalau perlu.
-4. Tambahkan `server/repositories/db/paper.repository.ts` yang memenuhi interface `PaperRepository` yang sama, lalu ganti satu baris di `server/repositories/index.ts`.
-5. Bandingkan otomatis: script `db:compare` memanggil kedua repository untuk ke-60 paket dan memastikan hasilnya identik. Baru setelah itu produksi dipindah.
+4. Buat `GET /api/papers` dan `GET /api/papers/:slug` di NestJS yang menghasilkan bentuk `CatalogEntry`/`Paper` yang **sama** dengan API Nuxt sekarang.
+5. Bandingkan otomatis: script `compare:content` memanggil API Nuxt lama dan API NestJS untuk ke-60 paket dan memastikan hasilnya identik. Baru setelah itu Nuxt diarahkan ke API baru dan `server/api/papers` + `server/repositories/json` dihapus.
 6. Pipeline `soal:import` tetap menulis JSON; langkah 2 dijalankan setelah impor. (Nanti bisa diubah agar menulis langsung ke DB.)
 
 Catatan latihan di browser (`tsk-practice-progress-v1`, `tsk-practice-resume-v1`)
