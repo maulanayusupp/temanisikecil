@@ -1,0 +1,257 @@
+{
+  "level": {
+    "paud": "PAUD",
+    "tk-a": "TK A",
+    "tk-b": "TK B",
+    "age": {
+      "paud": "Usually 3–4 years",
+      "tk-a": "Usually 4–5 years",
+      "tk-b": "Usually 5–6 years"
+    }
+  },
+  "subject": {
+    "matematika": "Maths",
+    "sains": "Science",
+    "bahasa-inggris": "English"
+  },
+  "round": {
+    "penyisihan": "Qualifying round",
+    "final": "Final round"
+  },
+  "paper": {
+    "season": "Season {n}",
+    "own": "Your own practice",
+    "fullTitle": "{subject} {level} — {round}, Season {season}",
+    "questionCount": "{n} questions",
+    "best": "Best {score}",
+    "backToList": "Back to the list",
+    "sourceNote": "Questions and pictures come from publicly circulating {organiser} practice papers, used here for study.",
+    "seoDescription": "Work through {title} online, one question per screen, with the answer marked straight away."
+  },
+  "filters": {
+    "level": "Age group",
+    "subject": "Subject",
+    "season": "Season",
+    "round": "Round",
+    "allLevels": "All",
+    "allSubjects": "All",
+    "allSeasons": "All",
+    "allRounds": "All",
+    "resultCount": "{n} papers found",
+    "reset": "Reset"
+  },
+  "practice": {
+    "noMatchTitle": "Nothing matches yet",
+    "noMatchBody": "Try loosening one of the filters above.",
+    "questionOf": "Question {n} of {total}",
+    "lookAtPicture": "Look at the picture below",
+    "imageAlt": "Illustration for question {n}",
+    "optionCorrect": "Correct answer",
+    "optionWrong": "The option chosen, which was not correct",
+    "progressLabel": "Progress through the paper",
+    "tally": "{correct} of {total}",
+    "pickOne": "Pick one answer!",
+    "feedbackCorrect": "That's right! Well done.",
+    "feedbackCorrectRetry": "There it is! Well done for trying again.",
+    "feedbackRetry": "Not quite. Have another go!",
+    "feedbackWrong": "Not quite. Have a look at the green one.",
+    "retry": "Try again",
+    "showAnswer": "Show the answer",
+    "nextQuestion": "Next question",
+    "seeResult": "See the result",
+    "emptyTitle": "This paper is not ready yet",
+    "emptyBody": "This paper is being prepared. Please pick another one for now.",
+    "mascotAlt": "The crayon mascot is happy to see the result",
+    "resultDetail": "{correct} right out of {total} questions",
+    "tryAgain": "Go again",
+    "shuffleAgain": "Shuffle the order",
+    "replayWrong": "Redo the {n} you missed",
+    "tryWholePaper": "Work through the whole paper",
+    "focusedRun": "redoing the ones missed",
+    "focusedNote": "This is a redo of the questions missed earlier, so the number is not recorded as a result for this paper.",
+    "pickAnother": "Pick another paper",
+    "resultNote": "This number is only a practice note kept on this device. It is not an official assessment and it is not compared with anyone else.",
+    "band": {
+      "great": {
+        "eyebrow": "Nicely done",
+        "headline": "Lots of them right!"
+      },
+      "good": {
+        "eyebrow": "Keep practising",
+        "headline": "Getting there — go again"
+      },
+      "keep-going": {
+        "eyebrow": "That's alright",
+        "headline": "Learning takes a little time"
+      }
+    },
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off",
+    "resume": {
+      "title": "Carry on with this paper?",
+      "today": "Last worked on today at {time}.",
+      "yesterday": "Last worked on yesterday at {time}.",
+      "on": "Last worked on {date} at {time}.",
+      "position": "{n} of {total} questions done.",
+      "continue": "Continue from question {n}",
+      "fromStart": "Start from the beginning"
+    },
+    "leave": {
+      "title": "Leave this practice?",
+      "body": "Answers already finished are kept on this device and can be picked up later. The question on screen will be asked again.",
+      "stay": "Keep going",
+      "go": "Yes, leave"
+    }
+  },
+  "progress": {
+    "title": "Kept on this device",
+    "summary": "{sessions} sessions finished across {papers} papers, {accuracy} answered correctly.",
+    "clear": "Clear the record",
+    "clearConfirm": {
+      "title": "Delete all practice records?",
+      "body": "History and unfinished papers on this device will be deleted. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Yes, delete"
+    }
+  },
+  "app": {
+    "brandHome": "temanisikecil, go to the home page",
+    "nav": {
+      "practice": "Practice",
+      "worksheets": "Worksheets",
+      "compliance": "Question sources"
+    },
+    "navLabel": "Practice navigation",
+    "language": "Language",
+    "skip": "Skip to content",
+    "footer": {
+      "note": "Free practice questions from Temanisikecil. Not affiliated with the {organiser} organisers.",
+      "compliance": "Sources & compliance",
+      "privacy": "Privacy policy (Indonesian)",
+      "terms": "Terms (Indonesian)",
+      "worksheets": "Temanisikecil worksheets",
+      "copyright": "© {year} Temanisikecil"
+    }
+  },
+  "practiceHome": {
+    "seo": {
+      "title": "OSN PAUD, TK A & TK B Practice Questions",
+      "description": "Practice OSN PAUD and kindergarten questions: maths, science and English. Free, no account, one question per screen with the answer marked straight away."
+    },
+    "eyebrow": "Free practice",
+    "title": "OSN practice for your little one",
+    "lead": "{questions} questions from {papers} OSN PAUD, TK A and TK B practice papers. Your child answers and the answer is marked straight away.",
+    "points": {
+      "free": "Free",
+      "noAccount": "No account",
+      "onDevice": "Records stay on your device"
+    },
+    "levels": {
+      "title": "Start with the right age group",
+      "cta": "See the questions"
+    },
+    "listTitle": "Pick a practice paper",
+    "steps": {
+      "title": "How it works",
+      "pick": {
+        "title": "Pick a paper",
+        "body": "Filter by age group, subject, season and round."
+      },
+      "answer": {
+        "title": "Answer one at a time",
+        "body": "One question per screen. Wrong? Have another go before the answer is shown."
+      },
+      "repeat": {
+        "title": "Repeat as often as you like",
+        "body": "Redo only the ones missed, in the same order, or shuffled. No time limit."
+      }
+    },
+    "note": "The numbers on this page are counted from the question bank itself, not targets or estimates."
+  },
+  "compliance": {
+    "seo": {
+      "title": "Question sources and compliance",
+      "description": "Where the practice questions come from, affiliation status, how data is handled, and the limits of what this feature claims."
+    },
+    "hero": {
+      "eyebrow": "Compliance",
+      "title": "Where the questions come from, and what we claim",
+      "lead": "This page is updated whenever a rule, a feature or the practice content changes."
+    },
+    "disclaimer": "The Temanisikecil practice feature is not affiliated with, sponsored by, or endorsed by the {organiser} organisers. No certification, accreditation or award is claimed.",
+    "updated": "Updated December 2026",
+    "table": {
+      "caption": "Counted from the question bank's own content",
+      "papers": "Papers imported",
+      "playable": "Questions ready to answer",
+      "seasons": "Seasons covered"
+    },
+    "sections": [
+      {
+        "heading": "Where the content comes from",
+        "body": [
+          "The questions, options and pictures come from publicly circulating OSN PAUD and TK practice papers, distributed as Word and PDF files. That material is not our work.",
+          "It is used here for study, free of charge. If you hold the rights to it and object, send a message to Temanisikecil's Instagram and the material will be taken down."
+        ],
+        "list": []
+      },
+      {
+        "heading": "How the answer key is decided",
+        "body": [
+          "The original files mark the correct option with a coloured highlight. That mark is what is read, option by option, off the printed page."
+        ],
+        "list": [
+          "The key is read option by option, from the highlight on the printed page.",
+          "A question is only shown once its key and all of its options read cleanly.",
+          "The highlight is erased from the pictures before they are displayed, so it cannot give the answer away."
+        ]
+      },
+      {
+        "heading": "Accuracy",
+        "body": [
+          "The content is checked by comparing the rebuilt questions against the original pages, but not every question has been reviewed one by one by a person.",
+          "The key here therefore follows the original file, including where the original is itself mistaken. Corrections are very welcome."
+        ],
+        "list": []
+      },
+      {
+        "heading": "Scores and assessment",
+        "body": [
+          "A session's score is simply the number of correct answers divided by the number of questions. It is not an official mark, not a ranking, and not compared with other users.",
+          "No claim is made that practising here improves anyone's chances in any competition."
+        ],
+        "list": []
+      },
+      {
+        "heading": "Data and children",
+        "body": [
+          "The practice feature asks for no name, no age, no email address and no personal data at all, from either the child or the adult.",
+          "Practice records, unfinished papers, the sound setting and the language choice are kept only in the browser of the device in use, and can be deleted at any time from the practice page."
+        ],
+        "list": [
+          "Visit statistics are collected through Google Analytics, as on the rest of this site. Answers and scores are not sent. Details are in the privacy policy."
+        ]
+      },
+      {
+        "heading": "Accessibility",
+        "body": [
+          "The practice pages use semantic landmarks, high contrast, a skip link, and honour the operating system's reduced-motion setting.",
+          "No formal WCAG audit has been carried out, so no conformance level is claimed here."
+        ],
+        "list": []
+      },
+      {
+        "heading": "Changes",
+        "body": [
+          "Any change to a rule, a feature or the practice content must update this page and both interface languages in the same change."
+        ],
+        "list": []
+      }
+    ]
+  },
+  "notFound": {
+    "title": "Practice paper not found",
+    "body": "The link may have changed. Pick another paper from the list.",
+    "cta": "Go to the practice list"
+  }
+}

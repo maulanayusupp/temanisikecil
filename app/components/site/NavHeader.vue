@@ -41,6 +41,10 @@
 						<span class="inline-block">{{ item.name }}</span>
 					</a>
 				</div>
+				<!-- Practice lives on its own pages; this is its only entry point on the landing header. -->
+				<NuxtLink to="/practice" class="inline-flex min-h-[44px] items-center rounded-xl px-2 text-[15px] font-semibold text-body transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300">
+					Latihan soal
+				</NuxtLink>
 				<a :href="LYNK_STORE" target="_blank" rel="noopener" class="btn-primary btn-shine min-h-[44px] px-5 text-[15px]">
 					Beli di sini
 				</a>
@@ -106,6 +110,18 @@
 					</div>
 				</div>
 
+				<NuxtLink
+					to="/practice"
+					class="mt-5 flex min-h-[56px] animate-menu-in items-center gap-3 rounded-2xl bg-white px-4 text-lg font-semibold text-ink shadow-[0_3px_0_rgba(43,33,64,0.07)] transition active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300"
+					:style="{ animationDelay: `${85 + navigation.length * 45}ms` }"
+					@click="closeMenu(false)">
+					<span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E]" aria-hidden="true">
+						<PencilSquareIcon class="h-5 w-5" />
+					</span>
+					Latihan soal gratis
+					<ChevronRightIcon class="ml-auto h-5 w-5 text-body/60" aria-hidden="true" />
+				</NuxtLink>
+
 				<div class="mt-5 flex gap-3 animate-menu-in" :style="{ animationDelay: `${110 + navigation.length * 45}ms` }">
 					<a :href="INSTAGRAM" target="_blank" rel="noopener" class="btn-outline h-[52px] w-[52px] shrink-0 px-0" aria-label="Tanya lewat Instagram">
 						<BrandInstagramIcon class="h-6 w-6" />
@@ -131,6 +147,7 @@ import {
 	ListBulletIcon,
 	ChatBubbleLeftRightIcon,
 	QuestionMarkCircleIcon,
+	PencilSquareIcon,
 } from '@heroicons/vue/24/outline'
 import { AGE_GROUPS, INSTAGRAM, LYNK_STORE } from '~/utils/catalog'
 

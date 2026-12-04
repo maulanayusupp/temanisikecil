@@ -1,4 +1,18 @@
+import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
 import { FAQS, PRODUCTS, SITE_URL, LYNK_STORE, INSTAGRAM } from './app/utils/catalog.js'
+
+// Practice paper pages sit behind a dynamic route, so the sitemap is told about
+// them. Read from the generated catalogue so the sitemap and the bank agree.
+const catalogPath = fileURLToPath(new URL('./content/generated/catalog.json', import.meta.url))
+const paperIds: string[] = (() => {
+  try {
+    const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as { papers: { id: string; playableCount: number }[] }
+    return catalog.papers.filter((paper) => paper.playableCount > 0).map((paper) => paper.id)
+  } catch {
+    return []
+  }
+})()
 
 const TITLE = 'Temanisikecil – Worksheet Edukatif Anak 2–5 Tahun & Coding 5+'
 const DESCRIPTION = 'Worksheet PDF edukatif untuk anak usia 2–5 tahun dan worksheet coding untuk usia 5+. Cetak di rumah, belajar sambil bermain: asah motorik halus, kreativitas, dan logika si kecil.'
@@ -61,7 +75,7 @@ export default defineNuxtConfig({
       script: [
         {
           type: 'application/ld+json',
-          children: JSON.stringify({
+          innerHTML: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebSite",
             "name": "Temanisikecil",
@@ -72,7 +86,7 @@ export default defineNuxtConfig({
         },
         {
           type: 'application/ld+json',
-          children: JSON.stringify({
+          innerHTML: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Organization",
             "name": "Temanisikecil",
@@ -90,7 +104,7 @@ export default defineNuxtConfig({
         },
         {
           type: 'application/ld+json',
-          children: JSON.stringify({
+          innerHTML: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "ItemList",
             "name": "Navigasi Temanisikecil",
@@ -106,7 +120,7 @@ export default defineNuxtConfig({
         },
         {
           type: 'application/ld+json',
-          children: JSON.stringify({
+          innerHTML: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "ItemList",
             "name": "Worksheet Temanisikecil",
@@ -126,7 +140,7 @@ export default defineNuxtConfig({
         },
         {
           type: 'application/ld+json',
-          children: JSON.stringify({
+          innerHTML: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": FAQS.map((f) => ({
@@ -149,11 +163,21 @@ export default defineNuxtConfig({
     },
   },
   modules: ['nuxt-gtag', '@nuxtjs/sitemap'],
+
+
+  // The question bank is read on the server through server/repositories,
+  // bundled as Nitro server assets (works the same in dev and production).
+  nitro: {
+    serverAssets: [{ baseName: 'content', dir: fileURLToPath(new URL('./content', import.meta.url)) }],
+  },
   gtag: {
     id: 'G-X2G682LK7K',
     config: {
       page_title: 'Temanisikecil - Worksheet Edukatif untuk Anak | Aktivitas & Coding'
     },
+  },
+  sitemap: {
+    urls: paperIds.map((id) => `/practice/${id}`),
   },
   site: {
     url: 'https://www.temanisikecil.com',

@@ -1,0 +1,257 @@
+{
+  "level": {
+    "paud": "PAUD",
+    "tk-a": "TK A",
+    "tk-b": "TK B",
+    "age": {
+      "paud": "Umumnya 3–4 tahun",
+      "tk-a": "Umumnya 4–5 tahun",
+      "tk-b": "Umumnya 5–6 tahun"
+    }
+  },
+  "subject": {
+    "matematika": "Matematika",
+    "sains": "Sains / IPA",
+    "bahasa-inggris": "Bahasa Inggris"
+  },
+  "round": {
+    "penyisihan": "Babak Penyisihan",
+    "final": "Babak Final"
+  },
+  "paper": {
+    "season": "Musim {n}",
+    "own": "Latihan sendiri",
+    "fullTitle": "{subject} {level} — {round}, Musim {season}",
+    "questionCount": "{n} soal",
+    "best": "Terbaik {score}",
+    "backToList": "Kembali ke daftar",
+    "sourceNote": "Soal dan gambar berasal dari berkas latihan {organiser} yang beredar untuk umum, dipakai di sini untuk keperluan belajar.",
+    "seoDescription": "Kerjakan {title} secara daring, satu soal per layar, dengan jawaban yang langsung ditandai."
+  },
+  "filters": {
+    "level": "Kelompok usia",
+    "subject": "Mata pelajaran",
+    "season": "Musim",
+    "round": "Babak",
+    "allLevels": "Semua",
+    "allSubjects": "Semua",
+    "allSeasons": "Semua",
+    "allRounds": "Semua",
+    "resultCount": "{n} berkas ditemukan",
+    "reset": "Atur ulang"
+  },
+  "practice": {
+    "noMatchTitle": "Belum ada yang cocok",
+    "noMatchBody": "Coba longgarkan salah satu pilihan saringan di atas.",
+    "questionOf": "Soal {n} dari {total}",
+    "lookAtPicture": "Perhatikan gambar berikut",
+    "imageAlt": "Gambar untuk soal nomor {n}",
+    "optionCorrect": "Jawaban benar",
+    "optionWrong": "Jawaban yang dipilih, kurang tepat",
+    "progressLabel": "Kemajuan pengerjaan",
+    "tally": "{correct} dari {total}",
+    "pickOne": "Pilih satu jawaban ya!",
+    "feedbackCorrect": "Betul! Hebat.",
+    "feedbackCorrectRetry": "Nah, betul! Bagus kamu mau mencoba lagi.",
+    "feedbackRetry": "Belum tepat. Ayo coba sekali lagi!",
+    "feedbackWrong": "Belum tepat. Lihat yang bertanda hijau ya.",
+    "retry": "Coba lagi",
+    "showAnswer": "Lihat jawaban",
+    "nextQuestion": "Soal berikutnya",
+    "seeResult": "Lihat hasil",
+    "emptyTitle": "Berkas ini belum bisa dikerjakan",
+    "emptyBody": "Berkas ini sedang disiapkan. Coba pilih berkas lain dulu ya.",
+    "mascotAlt": "Maskot krayon ikut senang melihat hasilnya",
+    "resultDetail": "{correct} benar dari {total} soal",
+    "tryAgain": "Ulangi lagi",
+    "shuffleAgain": "Acak urutannya",
+    "replayWrong": "Ulangi {n} soal yang salah",
+    "tryWholePaper": "Kerjakan satu berkas penuh",
+    "focusedRun": "mengulang soal yang salah",
+    "focusedNote": "Ini latihan ulang soal yang tadi belum tepat, jadi angkanya tidak dicatat sebagai hasil berkas ini.",
+    "pickAnother": "Pilih berkas lain",
+    "resultNote": "Angka ini hanya catatan latihan di perangkat ini. Bukan penilaian resmi dan tidak dibandingkan dengan siapa pun.",
+    "band": {
+      "great": {
+        "eyebrow": "Kerja bagus",
+        "headline": "Wah, banyak yang benar!"
+      },
+      "good": {
+        "eyebrow": "Terus berlatih",
+        "headline": "Sudah lumayan, ayo coba lagi"
+      },
+      "keep-going": {
+        "eyebrow": "Tidak apa-apa",
+        "headline": "Belajar itu memang butuh waktu"
+      }
+    },
+    "soundOn": "Nyalakan suara",
+    "soundOff": "Matikan suara",
+    "resume": {
+      "title": "Lanjutkan latihan ini?",
+      "today": "Terakhir dikerjakan hari ini pukul {time}.",
+      "yesterday": "Terakhir dikerjakan kemarin pukul {time}.",
+      "on": "Terakhir dikerjakan {date} pukul {time}.",
+      "position": "Sudah selesai {n} dari {total} soal.",
+      "continue": "Lanjutkan dari soal {n}",
+      "fromStart": "Mulai dari awal"
+    },
+    "leave": {
+      "title": "Keluar dari latihan?",
+      "body": "Jawaban yang sudah selesai tersimpan di perangkat ini dan bisa dilanjutkan nanti. Soal yang sedang dikerjakan akan diulang dari awal.",
+      "stay": "Lanjut mengerjakan",
+      "go": "Ya, keluar"
+    }
+  },
+  "progress": {
+    "title": "Catatan di perangkat ini",
+    "summary": "{sessions} sesi selesai pada {papers} berkas, {accuracy} jawaban benar.",
+    "clear": "Hapus catatan",
+    "clearConfirm": {
+      "title": "Hapus semua catatan latihan?",
+      "body": "Riwayat dan latihan yang belum selesai di perangkat ini akan dihapus. Tidak bisa dibatalkan.",
+      "cancel": "Batal",
+      "confirm": "Ya, hapus"
+    }
+  },
+  "app": {
+    "brandHome": "temanisikecil, ke beranda",
+    "nav": {
+      "practice": "Latihan soal",
+      "worksheets": "Worksheet",
+      "compliance": "Sumber soal"
+    },
+    "navLabel": "Navigasi latihan",
+    "language": "Bahasa",
+    "skip": "Langsung ke isi",
+    "footer": {
+      "note": "Latihan soal gratis dari Temanisikecil. Tidak berafiliasi dengan penyelenggara {organiser}.",
+      "compliance": "Sumber soal & kepatuhan",
+      "privacy": "Kebijakan privasi",
+      "terms": "Syarat & ketentuan",
+      "worksheets": "Worksheet Temanisikecil",
+      "copyright": "© {year} Temanisikecil"
+    }
+  },
+  "practiceHome": {
+    "seo": {
+      "title": "Latihan Soal OSN PAUD, TK A & TK B",
+      "description": "Latihan soal OSN PAUD dan TK: matematika, sains, dan bahasa Inggris. Gratis, tanpa akun, satu soal per layar dan jawaban langsung ditandai."
+    },
+    "eyebrow": "Latihan soal gratis",
+    "title": "Latihan soal OSN untuk si kecil",
+    "lead": "{questions} soal dari {papers} berkas latihan OSN PAUD, TK A dan TK B. Si kecil menjawab, jawabannya langsung ditandai.",
+    "points": {
+      "free": "Gratis",
+      "noAccount": "Tanpa akun",
+      "onDevice": "Catatan tersimpan di perangkat"
+    },
+    "levels": {
+      "title": "Mulai dari kelompok usia yang pas",
+      "cta": "Lihat soalnya"
+    },
+    "listTitle": "Pilih berkas latihan",
+    "steps": {
+      "title": "Cara pakainya",
+      "pick": {
+        "title": "Pilih berkas soal",
+        "body": "Saring berdasarkan kelompok usia, mata pelajaran, musim, dan babak."
+      },
+      "answer": {
+        "title": "Jawab satu per satu",
+        "body": "Satu soal satu layar. Salah? Boleh coba sekali lagi sebelum jawabannya ditunjukkan."
+      },
+      "repeat": {
+        "title": "Ulangi sesuka hati",
+        "body": "Ulangi soal yang salah saja, urutan yang sama, atau diacak. Tidak ada batas waktu."
+      }
+    },
+    "note": "Angka di halaman ini dihitung langsung dari isi bank soal, bukan target atau perkiraan."
+  },
+  "compliance": {
+    "seo": {
+      "title": "Sumber soal dan kepatuhan",
+      "description": "Asal soal latihan, status afiliasi, penanganan data, dan batas dari apa yang fitur latihan ini klaim."
+    },
+    "hero": {
+      "eyebrow": "Kepatuhan",
+      "title": "Sumber soal dan apa yang kami klaim",
+      "lead": "Halaman ini diperbarui setiap kali ada perubahan aturan, fitur, atau isi latihan soal."
+    },
+    "disclaimer": "Fitur latihan soal Temanisikecil tidak berafiliasi dengan, tidak disponsori oleh, dan tidak diakui secara resmi oleh penyelenggara {organiser}. Tidak ada sertifikasi, akreditasi, atau penghargaan yang diklaim.",
+    "updated": "Diperbarui Desember 2026",
+    "table": {
+      "caption": "Angka langsung dari isi bank soal",
+      "papers": "Berkas soal termuat",
+      "playable": "Soal siap dikerjakan",
+      "seasons": "Musim tercakup"
+    },
+    "sections": [
+      {
+        "heading": "Asal konten",
+        "body": [
+          "Soal, pilihan jawaban, dan gambar berasal dari berkas latihan OSN PAUD dan TK yang beredar untuk umum dalam format Word dan PDF. Materi itu bukan karya kami.",
+          "Materi dipakai di sini untuk keperluan belajar tanpa memungut biaya. Bila Anda pemegang hak atas materi tersebut dan keberatan, kirim pesan lewat Instagram Temanisikecil dan materi terkait akan diturunkan."
+        ],
+        "list": []
+      },
+      {
+        "heading": "Bagaimana kunci jawaban ditentukan",
+        "body": [
+          "Berkas asli menandai jawaban benar dengan sorot warna. Tanda itulah yang dibaca, per pilihan, langsung dari halaman cetaknya."
+        ],
+        "list": [
+          "Kunci dibaca per pilihan, dari sorot warna pada halaman cetaknya.",
+          "Soal hanya ditampilkan bila kunci dan seluruh pilihannya terbaca jelas.",
+          "Tanda sorot dihapus dari gambar sebelum ditampilkan, supaya tidak membocorkan jawaban."
+        ]
+      },
+      {
+        "heading": "Ketepatan",
+        "body": [
+          "Isi diperiksa dengan membandingkan hasil olahan terhadap halaman aslinya, tetapi belum setiap soal diperiksa satu per satu oleh manusia.",
+          "Karena itu kunci jawaban di sini mengikuti berkas aslinya, termasuk bila berkas aslinya sendiri keliru. Laporan koreksi sangat dihargai."
+        ],
+        "list": []
+      },
+      {
+        "heading": "Nilai dan penilaian",
+        "body": [
+          "Skor akhir sesi hanyalah jumlah jawaban benar dibagi jumlah soal. Itu bukan nilai resmi, bukan peringkat, dan tidak dibandingkan dengan pengguna lain.",
+          "Tidak ada klaim bahwa berlatih di sini meningkatkan peluang pada lomba mana pun."
+        ],
+        "list": []
+      },
+      {
+        "heading": "Data dan anak",
+        "body": [
+          "Latihan soal tidak meminta nama, umur, alamat surel, atau data pribadi apa pun dari anak maupun orang tua.",
+          "Catatan latihan, latihan yang belum selesai, pilihan suara, dan pilihan bahasa disimpan hanya di browser perangkat yang dipakai, dan bisa dihapus kapan saja dari halaman latihan."
+        ],
+        "list": [
+          "Statistik kunjungan dikumpulkan lewat Google Analytics, sama seperti halaman lain di situs ini. Jawaban dan nilai latihan tidak ikut dikirim. Rinciannya ada di kebijakan privasi."
+        ]
+      },
+      {
+        "heading": "Aksesibilitas",
+        "body": [
+          "Halaman latihan memakai penanda semantik, kontras yang tinggi, tautan lompat, dan menghormati pengaturan kurangi gerak pada sistem operasi.",
+          "Belum ada audit WCAG formal, sehingga tidak ada tingkat kesesuaian yang diklaim di sini."
+        ],
+        "list": []
+      },
+      {
+        "heading": "Perubahan",
+        "body": [
+          "Setiap perubahan aturan, fitur, atau isi latihan soal wajib memperbarui halaman ini beserta kedua bahasa antarmuka pada perubahan yang sama."
+        ],
+        "list": []
+      }
+    ]
+  },
+  "notFound": {
+    "title": "Berkas latihan tidak ditemukan",
+    "body": "Mungkin tautannya sudah berubah. Yuk pilih berkas lain dari daftar.",
+    "cta": "Ke daftar latihan"
+  }
+}

@@ -7,8 +7,25 @@
 
 		<h2>Situs ini sederhana</h2>
 		<p>
-			Situs Temanisikecil adalah halaman informasi produk. Kami tidak menyediakan akun, formulir, atau
-			kolom isian, jadi kami tidak meminta nama, email, alamat, atau nomor telepon kamu di situs ini.
+			Situs Temanisikecil adalah halaman informasi produk dan latihan soal gratis. Kami tidak menyediakan akun,
+			formulir, atau kolom isian, jadi kami tidak meminta nama, email, alamat, atau nomor telepon kamu di situs ini.
+		</p>
+
+		<h2>Latihan soal: data yang disimpan di perangkat kamu</h2>
+		<p>
+			Saat si kecil mengerjakan <NuxtLink to="/practice">latihan soal</NuxtLink>, beberapa hal disimpan di penyimpanan
+			browser perangkat kamu sendiri (localStorage dan satu cookie). Semuanya tidak pernah dikirim ke server kami:
+		</p>
+		<ul>
+			<li>riwayat sesi latihan: berkas yang dikerjakan, jumlah benar, dan waktunya,</li>
+			<li>latihan yang belum selesai: jawaban yang sudah dikerjakan, urutannya, dan waktu berhenti, supaya bisa dilanjutkan,</li>
+			<li>pilihan suara jawaban (nyala atau mati),</li>
+			<li>pilihan bahasa tampilan latihan (Indonesia atau Inggris), disimpan di cookie <code>tsk_locale</code>.</li>
+		</ul>
+		<p>
+			Tombol <strong>Hapus catatan</strong> di halaman latihan menghapus riwayat dan latihan yang belum selesai.
+			Membersihkan data situs lewat pengaturan browser juga menghapus semuanya. Jawaban dan nilai latihan tidak ikut
+			dikirim ke Google Analytics.
 		</p>
 
 		<h2>Google Analytics dan cookie</h2>

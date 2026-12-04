@@ -4,93 +4,164 @@ This file is the single source of truth for structure, design and code rules in 
 
 ## 1. Project overview
 
-**Temanisikecil** is a one-page marketing site for printable educational worksheets: PDF worksheets for children aged 2–5 and "unplugged" coding worksheets for age 5+.
+**Temanisikecil** has two parts in one Nuxt app:
+
+1. **The landing page** (`/`, plus the legal pages): a marketing site for printable educational worksheets, PDF worksheets for children aged 2–5 and "unplugged" coding worksheets for age 5+. Its job is to sell. Keep it focused on that.
+2. **The practice feature** ("Latihan soal", `/practice`, `/practice/[paper]`, `/compliance`): free OSN PAUD / TK A / TK B practice questions answered in the browser, one question per screen, ported from the owner's older app *Kancil Pintar*. It lives on **its own pages with its own layout** (no buy buttons). The landing only links to it (one header link, one mobile-menu card, one footer link).
 
 - Live site: https://www.temanisikecil.com (non-www and http redirect to it)
-- There is **no backend, database or checkout** in this repo. Every purchase happens on the external store at `https://lynk.id/temanisikecil`. Each product links to its own checkout URL there.
+- There is **no checkout** in this repo. Every purchase happens on the external store at `https://lynk.id/temanisikecil`. Each product links to its own checkout URL there.
+- There are **no accounts and no database yet**. The question bank is JSON in `content/`, read on the server through a repository (section 3a), so it can move to a database later without touching pages.
 - Audience: Indonesian parents, mostly on phones, so the site is **mobile first**.
-- Visible copy is Indonesian. Code, comments in English or Indonesian are both fine. This file is in English.
+- Landing copy is Indonesian only. The practice feature is bilingual (Indonesian default, English), see section 5b. Code comments in English or Indonesian are both fine. This file is in English.
 
 ## 2. Tech stack and commands
 
 | What | Choice |
 | --- | --- |
-| Framework | Nuxt 3 (Vue 3, `<script setup>` Composition API) |
-| Styling | Tailwind CSS 3 + a few shared component classes in `assets/css/main.css` |
+| Framework | Nuxt 4 (Vue 3.5, `<script setup>` Composition API), `app/` srcDir. Nuxt 3 reached end of life on 31 July 2026 |
+| Language | TypeScript for new code (`lang="ts"`); older landing files are still `.js`/plain `<script setup>` and are converted when touched |
+| Styling | Tailwind CSS 3 + a few shared component classes in `app/assets/css/main.css` |
 | Fonts | Baloo 2 (700/800, headings) and Poppins (400–700, text), loaded from Google Fonts in `nuxt.config.ts` |
 | UI helpers | `@heroicons/vue` (outline icons). `@headlessui/vue` is installed but the menu is custom now |
+| Data contract | `zod` schemas in `shared/schemas` (server and scripts only, never in the browser bundle) |
+| Practice i18n | Own tiny `useI18n()` composable (`app/composables/useI18n.ts`), messages in `i18n/locales/{id,en}.json`. Not `@nuxtjs/i18n`: it added ~30 KB gzip to the landing's entry bundle |
 | Analytics | `nuxt-gtag` (`G-X2G682LK7K`) |
-| SEO | `@nuxtjs/sitemap`, meta and JSON-LD in `nuxt.config.ts` |
+| SEO | `@nuxtjs/sitemap`, meta and JSON-LD in `nuxt.config.ts`, `usePageSeo()` on practice pages |
+| Question pipeline | `scripts/soal/*` (poppler `pdftohtml`/`pdftoppm`, LibreOffice, `sharp`). Only needed on the machine that has the source papers |
 | Package manager | **npm** (`package-lock.json`). `bun.lockb` is legacy, do not update it |
 
-`nuxt-swiper` is still listed in `modules` but nothing uses it. Leave it unless you are cleaning dependencies on purpose.
-
 ```bash
-npm install        # install dependencies
-npm run dev        # dev server on http://localhost:3000
-npm run build      # production build (must pass before every commit)
-npm run preview    # preview the production build
-npm run generate   # static generation (not the current deploy mode)
+npm install            # install dependencies
+npm run dev            # dev server on http://localhost:3000
+npm run build          # production build (must pass before every commit)
+npm run preview        # preview the production build
+npm run typecheck      # vue-tsc over app, server and shared
+npm run check          # i18n parity + practice state machine + question bank schema (run before every commit)
+npm run i18n:check     # ID/EN key + placeholder parity
+npm run practice:check # drives usePractice(): retry, reveal, resume, replay-wrong, scoring
+npm run content:check  # every JSON in content/generated against the Zod schemas
+
+npm run soal:manual    # rebuild only hand-written papers from content/manual/ (fast, no source files needed)
+npm run soal:scan <dir>  # index the OSN source papers on disk -> content/osn/sources.json
+npm run soal:import    # rebuild content/generated + public/soal from the sources (slow, needs poppler + LibreOffice)
+npm run soal:check     # audit + verify keys + verify pictures + verify completeness (needs the sources)
+npm run soal:recover   # recover missed keys from the .docx (-- --write)
+npm run soal:review    # review sheets (-- --unreached)
+npm run soal:proof <paper-id>  # visual proof sheet for one paper
 ```
+
+Pass script flags after `--` (`npm run soal:import -- --only <id>`). How to add questions: `docs/MENAMBAH-SOAL.md` (Indonesian).
 
 Do not add or upgrade packages unless the task needs it, and say so in the commit message when you do.
 
 ## 3. Directory structure
 
 ```
-app.vue                         Root: always renders layouts/custom.vue
-error.vue                       Friendly 404/error page with the mascot and "Kembali ke beranda"
-nuxt.config.ts                  Head: title, meta, OG/Twitter, icons, fonts, JSON-LD; modules; gtag; sitemap site url
-tailwind.config.js              Brand colors, fonts (sans = Poppins, display = Baloo 2), radius, keyframes/animations
-assets/css/main.css             Tailwind layers, base styles, shared component classes, reveal + global animation CSS, reduced-motion rules
+nuxt.config.ts                  Head (title, meta, OG/Twitter, icons, fonts, JSON-LD), modules, gtag, sitemap
+                                (incl. every practice paper URL, read from content/generated/catalog.json),
+                                nitro.serverAssets (content/ bundled for the server)
+tailwind.config.js              Brand colors, fonts, radius, keyframes/animations (content: ./app/**)
 
-pages/
-  index.vue                     The landing page: composes components/home/* in order
-  kebijakan-privasi.vue         Privacy policy (Google Analytics, cookies, third-party checkout, opt-out)
-  syarat-ketentuan.vue          Terms: digital PDF, third-party payment, no refund, copyright/personal use
+app/                            Everything the browser runs (Nuxt 4 srcDir)
+  app.vue                       <NuxtLayout><NuxtPage/></NuxtLayout>
+  error.vue                     Friendly 404/error page with the mascot
+  assets/css/main.css           Tailwind layers, base styles, shared component classes, reveal + animation CSS
+  layouts/
+    default.vue                 Landing + legal pages: SiteNavHeader + page + SiteFooter + HomeStickyBuyBar
+    practice.vue                Practice pages (definePageMeta({ layout: 'practice' })): skip link, SiteAppHeader,
+                                page, SiteAppFooter. Sets <html lang> to the chosen language. No buy buttons
+  pages/
+    index.vue                   The landing page: composes components/home/* in order
+    kebijakan-privasi.vue       Privacy policy (GA, cookies, checkout, practice data on the device)
+    syarat-ketentuan.vue        Terms (digital PDF, no refund, copyright, free practice feature)
+    practice/index.vue          Practice catalogue: hero with counts, level doors, filters (in the URL), device
+                                history + "Hapus catatan" (with confirm), paper grid, how-it-works
+    practice/[paper].vue        One paper: PracticeStage + leave guard dialog + OSN source note
+    compliance.vue              Where the questions come from, non-affiliation, data, accessibility (bilingual)
+  components/
+    brand/Mascot.vue            Crayon mascot. Props: size, color, still, mood (idle|thinking|cheer|oops), label
+    brand/*                     TapMascot, WorksheetCover, InstagramIcon (landing art)
+    home/*                      Landing sections (HeroBlock, AgePicker, ProductCard, SamplePages, HowItWorks,
+                                BundleCard, Gallery, Testimonials, Faq, StickyBuyBar)
+    game/StarGame.vue           "Tangkap Bintang" mini game (lazy-loaded, section 5a)
+    legal/Page.vue              <LegalPage> shell for the legal pages
+    site/NavHeader.vue          Landing header (scroll-spy, mobile menu). Has the "Latihan soal" link/card
+    site/Footer.vue             Landing footer. Has the "Latihan Soal" link
+    site/AppHeader.vue          Practice header: logo, "Latihan soal", "Worksheet" (/#pilih), language switcher
+    site/AppFooter.vue          Practice footer: non-affiliation note, practice/compliance/legal links
+    site/LanguageSwitcher.vue   ID | EN toggle (aria-pressed), stores the choice in the tsk_locale cookie
+    ui/ConfirmDialog.vue        Native <dialog> confirm (safe choice is the primary button)
+    practice/*                  Stage (composition root), QuestionCard, OptionButton, ProgressRail, ResultPanel,
+                                ResumePrompt, PaperCard, PaperFilters, LevelDoors
+    ProductList.vue             Legacy product grid, unused. Do not build on it
+  composables/
+    useI18n.ts                  t(key, params), tm(key), locale, setLocale (practice pages only)
+    usePracticeApi.ts           useCatalog(), usePaper(id): the ONLY way pages read practice content (/api/papers)
+    usePractice.ts              Reactive session over the engine (phases answering|retry|revealed|finished)
+    useProgress.ts              Device history (sessions, best score, summary, clear)
+    useLeaveGuard.ts            Ask before leaving a part-answered paper (router + beforeunload)
+    usePracticeSfx.ts           Right/wrong tones (Web Audio, no files), mute stored on the device
+    usePaperLabels.ts           Level/subject/round labels + SUBJECT_STYLE / LEVEL_STYLE colours and icons
+    usePageSeo.ts               Title/description/OG/canonical for practice pages
+    useFormat.ts                Locale-aware numbers, percent, dates, daysAgo
+    useGameSfx.js               Star game sounds (imported explicitly by StarGame)
+  features/practice/            Framework-free practice logic (explicit imports, not auto-imported)
+    engine.ts                   isCorrect, scoreOf, bandOf, summarise, seeded shuffle
+    catalog.ts                  PaperFilter, filterPapers, seasonsIn, bankTotals, countBy
+    stores/progress.ts          Finished sessions in localStorage (ProgressStore, local implementation)
+    stores/resume.ts            Unfinished papers in localStorage + resumeFor() validity rules
+  utils/catalog.js              Landing data: LYNK_STORE, INSTAGRAM, SITE_URL, AGE_GROUPS, PRODUCTS, FAQS,
+                                LEGAL_UPDATED, formatRupiah, ageById (also imported by nuxt.config.ts)
+  utils/scroll.ts               scrollToElement() clear of the sticky header (--header-height)
+  plugins/reveal.ts             v-reveal directive
+  lib/star-game.js              WebGL renderer for the game. Not auto-imported
 
-layouts/
-  custom.vue                    NavHeader + page slot + TheFooter + HomeStickyBuyBar
-  partials/NavHeader.vue        Floating pill header: scroll-spy indicator, compact/hide-on-scroll, mobile drop-down menu
-                                with age shortcut chips, focus trap, Esc/backdrop close, scroll lock
-  partials/TheFooter.vue        Ink footer: logo, Instagram, "Toko kami" store link, legal page links, copyright
+shared/                         Used by app/, server/ and scripts (alias #shared)
+  schemas/question.ts           Zod: Subject, Level, Round, OptionKey, QuestionStatus, QuestionType, Option, Question
+  schemas/paper.ts              Zod: PaperOrigin (osn|manual|user|scan), Paper, CatalogEntry, Catalog, lifecycle fields
+  schemas/progress.ts           Zod: Attempt, ResumeState, SessionResult
+  constants/practice.ts         LEVELS, SUBJECTS, ROUNDS, OSN_SOURCE, SCORE_BANDS, storage keys + limits
+  constants/site.ts             LOCALE_COOKIE
+  utils/question.ts             isPlayable() (no zod import, safe for the browser)
 
-components/
-  brand/Mascot.vue              Animated crayon mascot (inline SVG). Props: size, color, still
-  brand/TapMascot.vue           Mascot as a button: bounce + speech bubble on tap (hero only). Props: size, label, say, bubbleAlign
-  game/StarGame.vue             "Tangkap Bintang" mini game overlay on the hero (lazy-loaded, see section 5a)
-  brand/WorksheetCover.vue      Product cover art, variant a|b|c|d|e = 2–3, 3–4, 4–5, Coding Stage 1, Coding Stage 2
-  brand/InstagramIcon.vue       Stroke Instagram icon
-  home/HeroBlock.vue            #home: pill, H1, CTA to #pilih, rating line, mascot, drifting decor
-  home/AgePicker.vue            #pilih (+ legacy #products anchor): "Semua" + age chips, product cards with <Transition>
-  home/ProductCard.vue          One product: cover, name, optional price, skills, "Lihat contoh" + "Beli di sini"
-  home/SamplePages.vue          #contoh: three sample worksheet pages (inline SVG) in a snap scroller
-  home/HowItWorks.vue           #cara (+ legacy #features anchor): 3 steps
-  home/BundleCard.vue           "Paket Lengkap 2–5 Tahun" card linking to the store
-  home/Gallery.vue              #gallery: parent photos from public/assets/images/testimonials
-  home/Testimonials.vue         #testimonials: real parent quotes
-  home/Faq.vue                  #faq: accordion, data from utils/catalog.js (FAQS)
-  home/StickyBuyBar.vue         Mobile-only bottom bar (Instagram + "Beli di sini"), slides in after scrolling
-  legal/Page.vue                Shared layout for legal pages (<LegalPage>): title, updated date, mascot, prose card
-  ProductList.vue               Legacy product grid, unused. Do not build on it
+server/
+  api/papers/index.get.ts       GET /api/papers: catalogue (papers with nothing playable left out)
+  api/papers/[id].get.ts        GET /api/papers/:id: one paper with ONLY playable questions, 404 otherwise
+  repositories/types.ts         PaperRepository interface (catalog, get; later create/update/remove)
+  repositories/json/            JSON implementation over Nitro server assets (validated with Zod, cached)
+  repositories/index.ts         Picks the implementation. Switching to a DB = add repositories/db/ + change one line
+  middleware/redirect.ts        301 to https://www.temanisikecil.com (skipped for localhost)
 
-lib/star-game.js                Raw WebGL point-sprite renderer for the game (+ Canvas 2D fallback). Not auto-imported
-utils/catalog.js                Shared data: LYNK_STORE, INSTAGRAM, SITE_URL, AGE_GROUPS, PRODUCTS, FAQS, LEGAL_UPDATED, formatRupiah, ageById
-                                (also imported by nuxt.config.ts for JSON-LD)
-plugins/reveal.ts               v-reveal directive (IntersectionObserver scroll reveal, data-reveal attribute, delay in ms)
-server/middleware/redirect.ts   301 to https://www.temanisikecil.com for non-www or http; skipped for localhost/127.0.0.1/::1
+content/                        Question bank (data, not code). Never under public/
+  generated/catalog.json        Index of every paper (written by soal:import / soal:manual, never edit by hand)
+  generated/papers/<id>.json    One paper each (never edit by hand)
+  osn/sources.json              Inventory of the OSN source papers on the owner's disk (soal:scan)
+  osn/overrides/<id>.json       Hand corrections applied on import (always win over the extractor)
+  manual/<id>.json              Hand-written papers (docs/MENAMBAH-SOAL.md, Jalur B)
+i18n/locales/{id,en}.json       Practice UI text (same keys and {placeholders} in both)
+public/soal/<paper-id>/*.webp   Question pictures (~17 MB, generated; manual papers use their own folder)
+scripts/
+  check-i18n.mjs, check-practice.mjs, check-content.mjs
+  soal/                         OSN import + verification pipeline from Kancil Pintar (2-space indent, as ported)
+docs/MENAMBAH-SOAL.md           How to add/correct questions (OSN paper, own paper, override)
 
-public/
-  brand/                        Logo sources (SVG) and PNG exports: logo-horizontal(.png/@2x), logo-white(.png/@2x),
-                                logo-mark-512.png, logo-mark.svg, favicon.svg
-  favicon.ico, favicon.svg, favicon-32.png, apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png
-  site.webmanifest              PWA manifest (cream background/theme)
-  og-image.png                  1200x630 share image
-  robots.txt                    Allows all, points to /sitemap.xml
-  assets/images/                Legacy images (old logos, product PNGs, photos). Keep them: external links and JSON-LD use some
+public/                         Brand files, icons, og-image, robots.txt, site.webmanifest, legacy images (keep them)
 ```
 
-Section anchors used by the header and JSON-LD: `#home`, `#pilih`, `#products`, `#contoh`, `#cara`, `#features`, `#gallery`, `#testimonials`, `#faq`. Do not remove an anchor that `nuxt.config.ts` references.
+Section anchors used by the landing header and JSON-LD: `#home`, `#pilih`, `#products`, `#contoh`, `#cara`, `#features`, `#gallery`, `#testimonials`, `#faq`. Do not remove an anchor that `nuxt.config.ts` references.
+
+### 3a. Data flow (keep this shape)
+
+```
+content/*.json --(server assets)--> server/repositories/json --> server/api/papers --> useCatalog()/usePaper() --> pages --> components
+localStorage <---------------- features/practice/stores <---- composables (useProgress, usePractice) <-------- components
+```
+
+- Components never read `content/`, `public/soal` paths they invent, or `localStorage` directly. Pages call composables; composables call the API or the stores.
+- Every shape crossing a boundary comes from `shared/schemas` (`z.infer`). Add a field there first, as optional if old data lacks it.
+- The API never sends a question that is not playable (`status !== 'ok'` or no answer). Drafts and `needs-review` stay on the server.
+- Do not import `zod` or anything from `shared/schemas` as a value in `app/` (type imports are fine). It would put zod in the browser bundle. Put browser-safe helpers in `shared/utils`.
 
 ## 4. Design system
 
@@ -169,6 +240,28 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
 - Extra feedback: "Combo xN!" when catches come within 0.9 s of each other, a light screen shake on the golden star, and `navigator.vibrate` pulses (10 ms catch, short pattern for gold). Shake and vibration are skipped under reduced motion.
 - Best score is stored in `localStorage` key `tsk-star-best`. Analytics: gtag events `mascot_game_start` (`replay`) and `mascot_game_end` (`score`).
 
+## 5b. Practice feature ("Latihan soal")
+
+Ported from Kancil Pintar with its rules intact. These rules exist for a five-year-old with a parent beside them; do not "simplify" them away.
+
+- **Never serve a half-read question.** A question whose key or options could not be resolved is `needs-review` and never leaves the server. A hand-written file with a mistake is refused whole by `soal:manual`.
+- **Never leak the answer key into an image.** The import pipeline erases the highlight before cutting pictures.
+- **A wrong answer gets a second go.** The pick is marked wrong, the right one stays hidden, "Coba lagi" / "Lihat jawaban" are offered. The question settles when right, when the answer is revealed, or when only one option is left. Getting it on the second go counts as correct and earns warmer praise.
+- **Replay wrong** after a paper redoes only the missed questions, in the order seen. A focused run is **never** saved to history or resume, and the result says it was a redo.
+- **Resume**: settled answers are saved to localStorage as each one lands (not on `beforeunload`). Reopening offers "Lanjutkan dari soal N" or "Mulai dari awal" with when it was last worked on. `resumeFor()` drops an entry that no longer fits the paper (different count, unknown question id).
+- **Leave guard**: leaving a part-answered paper asks first (`UiConfirmDialog` for in-app navigation, the browser's own prompt on tab close). The wording says finished answers are kept.
+- **Scores are encouragement, not grades.** `SCORE_BANDS` only picks the mascot mood and the closing message. No ranking, no comparison, no claim that practising improves competition results.
+- **Counts are computed from the data** (`bankTotals`, `countBy`), never typed into copy.
+- **Phone layout**: picture-only options are a 2-up grid; after an answer the feedback + "Soal berikutnya" bar pins to the bottom on phones (one row, mascot 44px); the retry bar may wrap to two rows; "next" scrolls back to the question; the question-number pill stays visible on phones.
+- **Mascot moods** are derived from the session phase in `PracticeStage`, never set by hand: `thinking` while answering, `oops` on a wrong pick, `cheer` when right, result depends on the band.
+- **Sound**: two soft synthesized tones (Web Audio, no files), created on the first tap, mute toggle with `aria-pressed`, stored in `tsk-practice-sound-v1`.
+- **Device storage keys**: `tsk-practice-progress-v1` (finished sessions, max 60), `tsk-practice-resume-v1` (unfinished papers, max 6), `tsk-practice-sound-v1`, cookie `tsk_locale`. "Hapus catatan" clears progress and resume. Any new stored item goes on the privacy page and `/compliance` in the same commit.
+- **Language**: one English URL per page (`/practice`, `/practice/[paper]`, `/compliance`), no `/en/` prefix. The ID/EN switch only changes the text and is kept in the `tsk_locale` cookie, so SSR renders the chosen language. No browser-language detection (many Indonesian parents use English phones). Default Indonesian. Question content is never translated, only the interface.
+- **i18n rules**: all practice UI text lives in `i18n/locales/{id,en}.json`, same keys and placeholders, checked by `npm run i18n:check`. Use `const { t } = useI18n()` and `t('key', { n })` in templates (there is no global `$t`). Long prose is an array of `{ heading, body[], list[] }` sections read with `tm()`. Landing components do not use `useI18n` (keeps it out of the landing bundle).
+- **Source and affiliation**: OSN pages show the source note and link to `/compliance`. Keep the non-affiliation notice and the takedown offer (via Instagram). Never ship the organiser's logo.
+- **Pictures**: `public/soal/<paper-id>/`. `soal:import` wipes OSN paper folders, so manual papers use their own folder named after their id.
+- **Subject and level colours** reuse the landing tint/ink pairs (`SUBJECT_STYLE`, `LEVEL_STYLE` in `usePaperLabels.ts`). Icons are Heroicons (Kancil Pintar's emoji icons were dropped: no emoji as icons).
+
 ## 6. Content rules
 
 - Copy is Indonesian, warm and short, addressed to parents ("si kecil", "kamu").
@@ -190,6 +283,8 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
 - **No fake structured data:** no SearchAction (the site has no search), no self-reported AggregateRating or reviews, no prices in schema unless they are real and shown on the page.
 - Title, description and OG text are Indonesian and match the page copy. When branding changes, update `og-image.png` (1200x630) and the icons.
 - Do not remove section anchors that the JSON-LD links to.
+- Practice pages use `usePageSeo(title, description, path)` (title + " – Temanisikecil", OG, canonical). The sitemap lists `/practice`, `/compliance` and every paper page (from the generated catalogue), so new papers are picked up on the next build.
+- Only the Indonesian version of practice pages is indexed (one URL per page; English is a visitor preference).
 
 ## 8. Accessibility rules
 
@@ -202,7 +297,8 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
 
 ## 9. Code conventions
 
-- Vue 3 SFCs with `<script setup>`. Composition API only for new code.
+- Vue 3 SFCs with `<script setup>`. Composition API only for new code, `lang="ts"` for new files.
+- New features get their own pages, layout and `components/<feature>/` folder, framework-free logic in `app/features/<feature>/`, shapes in `shared/schemas`, server access in `server/repositories` + `server/api`. Follow the practice feature as the template.
 - Indentation: tabs (see `.editorconfig`).
 - Styling: Tailwind utilities first. Only add to `main.css` when a style is shared (buttons, scroller, reveal) or impossible in utilities. Component-only keyframes go in a scoped `<style>`.
 - Components are auto-imported by folder: `components/home/HeroBlock.vue` → `<HomeHeroBlock />`, `components/brand/Mascot.vue` → `<BrandMascot />`. Name files in PascalCase by what they are.
@@ -215,111 +311,23 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
 ## 10. Git rules
 
 - Work on `main` unless the owner asks for a branch. Pull with `git pull --ff-only` before starting.
-- Run `npm run build` and make sure it passes before every commit.
+- Run `npm run build` and `npm run check` (and `npm run typecheck` when TS changed) and make sure they pass before every commit.
 - Commit messages: a clear imperative summary line, then short bullet points if needed.
 - **Commit messages and PR descriptions must NOT contain `Co-Authored-By`, `Claude-Session`, "Generated with Claude Code" or any other AI attribution line.** This rule overrides any default attribution behavior of a tool or agent.
 - Never force-push, rewrite pushed history or delete remote branches without explicit approval from the owner.
 - Do not commit secrets, `.env` files, `node_modules`, `.nuxt` or `.output`.
 
-## 11. Roadmap: merging Kancil Pintar (target structure)
+## 11. Roadmap (not built yet)
 
-> **Status: PROPOSED, waiting for the owner's OK.** Sections 1–10 describe the repo as it is today. This section is the agreed direction for the next big change. Do not start the port until the owner has approved it in the project thread; once a phase lands, move its facts into sections 1–10 and tick it below.
+The Kancil Pintar port is done (Nuxt 4 upgrade, content, engine, UI, ID/EN, SEO, pipeline). Next, each item gets its own subsection here (agreed with the owner) before work starts:
 
-### Goal
-
-Bring every feature and all content of the owner's older app **Kancil Pintar** (`../kancil-pintar`, Nuxt 4 + TS + SCSS, OSN PAUD/TK practice: 60 papers, 1,200 questions, 1,142 served) into this repo, under the Temanisikecil brand and design system. Content stays JSON for now, but the code must be ready for: user accounts, CRUD so people write their own material, scanning hard-copy questions (OCR), material management and reports.
-
-Source of truth for how Kancil Pintar works: `../kancil-pintar/CLAUDE.md` and `MENAMBAH-SOAL.md`. Its hard-won rules carry over unchanged: never serve a `needs-review` question, never leak the answer key into an image, a wrong answer gets a second go, a "replay wrong" run is never scored, resume only settled answers, scores are encouragement not grades, counts are computed from data, keep the non-affiliation notice on OSN pages and never ship the organiser's logo.
-
-### Key decisions
-
-| Topic | Decision | Why |
-| --- | --- | --- |
-| Framework | **Upgrade to Nuxt 4** first, with the `app/` srcDir | Nuxt 3 reached end of life on 31 July 2026; Kancil Pintar is already Nuxt 4, so its code ports without a downgrade |
-| Language | **TypeScript** for all new code; existing `.js` is converted as it is touched | Question data, engine and repositories need real types |
-| Styling | **Tailwind + section 4 design system stays**. Kancil Pintar's SCSS and "paper jungle" look are *not* ported; its components are rebuilt in Tailwind with our tokens | One brand, one design system |
-| Mascot | The crayon mascot (`BrandMascot`) gains the 4 practice moods (`idle`, `thinking`, `cheer`, `oops`). The kancil mascot is not ported | One brand |
-| Data access | **Repository pattern behind a Nitro API.** Pages call `/api/...`; the API calls a repository interface; today the implementation reads JSON, later a DB | Swapping JSON → DB changes one folder, not the UI |
-| Schemas | **Zod schemas in `shared/`** are the single source for types (`z.infer`) and for validating JSON, manual papers, future form input and OCR output | One contract for import scripts, API and forms |
-| Progress | `localStorage` behind a `ProgressStore` interface (`local` now, `api` later) | Reports later read the same shape from the server |
-| Analytics | Keep gtag. Kancil Pintar's Vercel Analytics is dropped | One analytics tool; update the privacy page in the same commit |
-| Package manager | npm. Kancil Pintar's `pnpm soal:*` scripts become `npm run soal:*` | Rule in section 2 |
-| i18n | Indonesian only for now, all UI text kept in one place per page so EN can be added later (owner to confirm) | Landing is Indonesian-only |
-
-### Target directory structure
-
-```
-app/                              Nuxt 4 srcDir (everything the browser runs)
-  app.vue, error.vue
-  assets/css/main.css             design system (unchanged)
-  layouts/
-    marketing.vue                 today's custom.vue (header, footer, sticky buy bar)
-    app.vue                       practice/studio shell: slim header, no buy bar
-  pages/
-    index.vue                     landing (unchanged)
-    kebijakan-privasi.vue, syarat-ketentuan.vue
-    latihan/index.vue             catalogue + filters (level, subject, season, round)
-    latihan/[paket].vue           practice session
-    (later) masuk.vue, studio/**, laporan/**
-  components/
-    brand/  home/  legal/  game/  as today
-    ui/                           shared app primitives (Button, Card, Badge, Dialog, Icon) in Tailwind
-    practice/                     PracticeStage, QuestionCard, OptionButton, ProgressRail, ResultPanel,
-                                  ResumePrompt, PaperCard, PaperFilters
-    (later) studio/, scan/, report/
-  composables/                    usePractice, useProgress, useResume, useLeaveGuard, useSoundEffects,
-                                  usePaperLabels, useGameSfx ...
-  features/practice/engine.ts     framework-free practice engine (scoring, bands, seeded shuffle, retry rules)
-  features/practice/stores/       ProgressStore + ResumeStore interfaces, local implementations
-  utils/catalog.js → catalog.ts   landing data (unchanged role)
-shared/                           code used by BOTH app/ and server/ (Nuxt 4 auto-imports it)
-  schemas/question.ts             Zod: Option, Question (type: 'multiple-choice' for now), status
-  schemas/paper.ts                Zod: Paper (= question set), CatalogEntry, origin, visibility
-  schemas/progress.ts             Zod: Attempt, SessionResult, ResumeState
-  constants/practice.ts           LEVELS, SUBJECTS, ROUNDS, SCORE_BANDS, storage keys
-server/
-  api/papers/index.get.ts         GET /api/papers?level=&subject=...  → catalogue
-  api/papers/[id].get.ts          GET /api/papers/:id                 → one paper, served questions only
-  (later) api/papers POST/PUT/DELETE, api/scan, api/reports
-  repositories/
-    types.ts                      PaperRepository { list, get, (later) create, update, remove }
-    json/paper.repository.ts      reads content/ via Nitro serverAssets (works in dev and prod)
-    index.ts                      picks the implementation (one line to switch to db/)
-  middleware/redirect.ts          unchanged
-content/                          question bank (data, not code). Not in public/
-  osn/generated/catalog.json, osn/generated/papers/<id>.json
-  osn/overrides/<id>.json         hand corrections applied on import
-  osn/sources.json
-  manual/<id>.json                hand-written papers (MENAMBAH-SOAL.md)
-public/soal/<paper-id>/*.webp     question pictures (~17 MB, generated)
-scripts/soal/                     import + verify pipeline from Kancil Pintar (needs poppler + LibreOffice locally)
-docs/MENAMBAH-SOAL.md             authoring guide, adapted to the new paths
-```
-
-### Data model rules (ready for CRUD, OCR, reports)
-
-- A **Paper** is a question set. `origin`: `osn` | `manual` | (later) `user` | `scan`. Later fields: `ownerId`, `visibility` (`private` | `public`), `status` (`draft` | `published`), `createdAt`/`updatedAt`. Add them to the schema as optional now so JSON and DB share one shape.
-- A **Question** has `type` (only `multiple-choice` today; the engine switches on it so new types plug in), `prompt`, `images`, `options[{ key, text, images }]`, `answer`, `status` (`ok` | `needs-review` | later `draft`). Only `ok` with an answer is ever served, and **the API strips nothing a child needs and serves nothing held back**.
-- **OCR/scan** will produce *draft* questions through the same Zod schema and land in a review screen; nothing scanned is published without a human check (same spirit as `needs-review`).
-- **Reports** read `SessionResult`/`Attempt`. Keep ids stable (`<paper-id>-qNN`) so results stay linkable after a re-import.
-- Components never read `content/` or `localStorage` directly: pages → composables → API / stores.
-
-### Routes
-
-| Route | What |
+| Feature | Where it plugs in |
 | --- | --- |
-| `/` | Landing (unchanged), gains a "Latihan soal" entry point in header and a section/CTA |
-| `/latihan` | Catalogue with filters kept in the URL |
-| `/latihan/[paket]` | Practice session (resume prompt, retry, replay wrong, sound toggle) |
-| `/kebijakan-privasi`, `/syarat-ketentuan` | Updated for practice data in localStorage and the OSN non-affiliation notice |
-| later `/masuk`, `/studio`, `/studio/scan`, `/laporan` | Accounts, authoring CRUD, OCR scan, reports |
+| Accounts / login | New `server/api/auth`, `ownerId` on papers becomes required for `user`/`scan` origins |
+| Database | `server/repositories/db/` implementing `PaperRepository`, switched in `server/repositories/index.ts`. Seed it from `content/generated` |
+| Authoring (CRUD) — people write their own material | `/studio` pages (own layout), `components/studio/`, `POST/PUT/DELETE /api/papers`, validated with the same Zod schemas, `origin: 'user'`, `publishStatus: draft → published` |
+| Scan hard-copy questions (OCR) | `/studio/scan` → `POST /api/scan` returns **draft** questions (`origin: 'scan'`, `status: 'draft'`) through the same schema; a person reviews before publishing. Same spirit as `needs-review` |
+| Reports | `/laporan` reading `SessionResult`/`Attempt`. Add an API `ProgressStore` next to the local one, keep question ids stable (`<paper-id>-qNN`) |
+| Material management | Lists/filters over the repository (`listByOwner`, visibility), reuse `PaperCard`/`PaperFilters` |
 
-### Migration plan (tick when merged to main)
-
-- [ ] **Phase 0 – Nuxt 4 upgrade, no visible change.** Move to `app/`, add TS config, rename `layouts/custom.vue` → `marketing.vue`, build passes, landing looks identical at 390px and desktop.
-- [ ] **Phase 1 – Content + contract.** Copy content to `content/osn/…`, pictures to `public/soal/`, Zod schemas in `shared/`, JSON repository + `/api/papers` routes. Validate all 60 papers against the schema in a script.
-- [ ] **Phase 2 – Engine.** Port `practice.service`, `progress.service`, `resume.service` and `check-practice.mjs` (as `npm run practice:check`) with behaviour unchanged.
-- [ ] **Phase 3 – UI.** Rebuild catalogue, practice stage, result, resume and confirm dialog in Tailwind with our tokens and the crayon mascot moods. Mobile rules from Kancil Pintar (2-up picture grid, pinned next bar, scroll to question) carry over.
-- [ ] **Phase 4 – Site integration.** Header/footer/landing entry points, SEO per page, sitemap with every paper page, legal pages, gtag events for practice.
-- [ ] **Phase 5 – Pipeline.** Port `scripts/` to `scripts/soal/`, `npm run soal:*`, adapt `MENAMBAH-SOAL.md`, run `soal:check` once to prove paths.
-- [ ] Later: auth, DB repository, studio CRUD, OCR scan, reports. Each gets its own section here before work starts.
+Known gaps carried over from Kancil Pintar: 58 held-back (`needs-review`) questions still need a person or a pipeline fix (see Kancil Pintar's TODO.md); Kancil Pintar's `check-browser.mjs`, favicon and OG scripts were not ported (this site has its own icons).

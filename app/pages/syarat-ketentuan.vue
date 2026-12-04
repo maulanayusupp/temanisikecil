@@ -41,6 +41,21 @@
 			pendamping sebaiknya menemani anak saat mengerjakan, termasuk saat memakai gunting, krayon, atau alat lain.
 		</p>
 
+		<h2>Latihan soal gratis</h2>
+		<ul>
+			<li>
+				<NuxtLink to="/practice">Latihan soal</NuxtLink> boleh dipakai gratis untuk belajar di rumah, tanpa akun, dan
+				disediakan apa adanya. Kami berusaha agar soal dan kunci jawaban tepat, tetapi tidak menjamin semuanya bebas
+				dari kekeliruan.
+			</li>
+			<li>
+				Soal latihan OSN berasal dari berkas latihan yang beredar untuk umum. Hak atas soal dan gambarnya tetap pada
+				pemiliknya masing-masing, dan fitur ini tidak berafiliasi dengan penyelenggara OSN. Rinciannya ada di halaman
+				<NuxtLink to="/compliance">sumber soal</NuxtLink>.
+			</li>
+			<li>Skor latihan hanyalah catatan di perangkat kamu, bukan nilai resmi atau peringkat.</li>
+		</ul>
+
 		<h2>Perubahan ketentuan</h2>
 		<p>Syarat dan ketentuan ini bisa kami perbarui sewaktu-waktu. Tanggal pembaruan terakhir tertera di bagian atas halaman.</p>
 

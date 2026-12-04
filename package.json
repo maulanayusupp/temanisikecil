@@ -8,7 +8,22 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "practice:check": "node scripts/check-practice.mjs",
+    "content:check": "node scripts/check-content.mjs",
+    "soal:scan": "node scripts/soal/scan-sources.mjs",
+    "soal:import": "node scripts/soal/import-papers.mjs",
+    "soal:manual": "node scripts/soal/import-manual.mjs",
+    "soal:audit": "node scripts/soal/audit-papers.mjs",
+    "soal:verify:keys": "node scripts/soal/verify-keys.mjs",
+    "soal:verify:pictures": "node scripts/soal/verify-pictures.mjs",
+    "soal:verify:complete": "node scripts/soal/verify-completeness.mjs",
+    "soal:check": "npm run soal:audit && npm run soal:verify:keys && npm run soal:verify:pictures && npm run soal:verify:complete",
+    "soal:recover": "node scripts/soal/recover-keys.mjs",
+    "soal:review": "node scripts/soal/review-sheet.mjs",
+    "soal:proof": "node scripts/soal/proof-sheet.mjs",
+    "check": "npm run i18n:check && npm run practice:check && npm run content:check"
   },
   "dependencies": {
     "@headlessui/vue": "latest",
@@ -16,13 +31,19 @@
     "nuxt": "^4.7.1",
     "nuxt-gtag": "^4.1.0",
     "vue": "^3.5.0",
-    "vue-router": "^4.5.0"
+    "vue-router": "^5.6.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nuxtjs/sitemap": "^7.4.11",
+    "@types/node": "^22.20.7",
     "autoprefixer": "^10.4.20",
+    "jiti": "^2.7.0",
     "postcss": "^8.4.47",
-    "tailwindcss": "^3.4.13"
+    "sharp": "^0.35.3",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.3.14"
   },
   "engines": {
     "node": ">=20.11.0"
