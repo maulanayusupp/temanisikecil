@@ -6,14 +6,15 @@
 
 		<h2>Produk</h2>
 		<p>
-			Semua produk Temanisikecil adalah <strong>produk digital berupa file PDF</strong> yang bisa dibuka di perangkat
-			dan dicetak sendiri di rumah. Tidak ada produk fisik yang dikirim.
+			Semua produk Temanisikecil adalah <strong>produk digital berupa file PDF ukuran A4</strong> yang bisa dibuka di
+			perangkat dan dicetak sendiri di rumah. Tidak ada produk fisik yang dikirim.
 		</p>
 
 		<h2>Pembelian dan pembayaran</h2>
 		<p>
-			Pembelian diselesaikan di platform pembayaran pihak ketiga. Setelah pembayaran berhasil, file dikirim lewat
-			platform tersebut. Proses pembayaran mengikuti ketentuan platform itu.
+			Pembelian diselesaikan di platform pembayaran pihak ketiga. Metode pembayaran yang tersedia dan prosesnya
+			mengikuti ketentuan platform tersebut. Setelah pembayaran berhasil, <strong>link download dikirim ke email</strong>
+			kamu, dan file bisa diunduh ulang lewat link di email itu.
 		</p>
 
 		<h2>Tidak ada refund</h2>
@@ -23,16 +24,15 @@
 			file, hubungi kami lewat Instagram.
 		</p>
 
-		<!-- TODO(owner): konfirmasi klausul pemakaian pribadi/keluarga dan larangan distribusi ini
-		     (misalnya apakah boleh dipakai di kelas/sekolah) sebelum dianggap final. -->
 		<h2>Hak cipta dan pemakaian</h2>
 		<ul>
 			<li>Desain, ilustrasi, dan isi worksheet adalah milik Temanisikecil dan dilindungi hak cipta.</li>
-			<li>File boleh dicetak berulang kali untuk <strong>pemakaian pribadi dan keluarga</strong>.</li>
+			<li>File boleh dicetak berulang kali, <strong>hanya untuk pemakaian pribadi dan keluarga</strong>.</li>
 			<li>
 				File <strong>tidak boleh dijual ulang, dibagikan ulang, atau diunggah</strong> ke tempat umum (grup, situs,
 				media sosial, atau penyimpanan publik), baik gratis maupun berbayar.
 			</li>
+			<li>File tidak boleh digandakan untuk dipakai di kelas, sekolah, atau tempat les.</li>
 		</ul>
 
 		<h2>Pemakaian oleh anak</h2>

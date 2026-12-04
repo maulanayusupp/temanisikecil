@@ -163,7 +163,7 @@ Use the ink color on its own tint only (they pass 4.5:1). Never put tint-on-tint
   - lynk.id blocks automated requests (Cloudflare), so do not scrape it or try to get around that.
   - Testimonials and gallery photos must be real ones the owner supplied.
 - Refunds: digital products cannot be refunded. Keep this consistent in the FAQ and the terms page.
-- FAQ entries about page count, paper size, license, delivery and payment methods wait for the owner's data (see the TODO in `utils/catalog.js`). Do not fill them with guesses.
+- Confirmed product facts: A4 PDF, download link sent by email after payment and re-downloadable from that email, payment methods depend on the checkout platform (e.g. bank transfer), personal/family use only (no resale, sharing or class/school copies), Coding Stage 1 = beginner and Stage 2 = advanced. Page count is still unknown: do not show it.
 - Legal pages never name the checkout platform; they say "platform pembayaran pihak ketiga". When you change them, update `LEGAL_UPDATED`.
 - Product data (names, checkout URLs, cover variants, skills) lives only in `PRODUCTS`. The FAQ lives only in `FAQS`. The FAQPage JSON-LD is generated from `FAQS`, so the page and the schema always match.
 

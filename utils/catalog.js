@@ -29,15 +29,16 @@ export const FAQS = [
   { q: 'Formatnya apa?', a: 'PDF digital, bisa dicetak sepuasnya dan diakses kapan saja.' },
   { q: 'Bisa dipakai tanpa printer?', a: 'Bisa dibuka di HP, iPad, atau tablet.' },
   { q: 'Cocok untuk usia berapa?', a: 'Tersedia worksheet per usia untuk 2–5 tahun, dan worksheet coding untuk usia 5+.' },
-  { q: 'Bagaimana cara belinya?', a: 'Klik tombol Beli di sini pada produk pilihan, lalu selesaikan pembayaran. File PDF langsung dikirim ke kamu.' },
+  { q: 'Bagaimana cara belinya?', a: 'Klik tombol Beli di sini pada produk pilihan, lalu selesaikan pembayaran. Link download langsung dikirim ke email kamu.' },
+  { q: 'Ukuran kertasnya apa?', a: 'Ukuran A4, siap dicetak di rumah.' },
+  { q: 'Bagaimana file dikirim setelah bayar?', a: 'Setelah pembayaran berhasil, link download dikirim ke email kamu.' },
+  { q: 'Kalau file hilang, bisa diunduh ulang?', a: 'Bisa. Unduh ulang lewat link di email pembelian kamu.' },
+  { q: 'Metode pembayaran apa saja?', a: 'Pilihannya tampil di halaman pembayaran, misalnya transfer bank. Metode yang tersedia mengikuti platform pembayaran.' },
+  { q: 'Apa beda Coding Stage 1 dan Stage 2?', a: 'Bedanya di tingkat kesulitan. Stage 1 untuk pemula, Stage 2 lanjutan setelah menyelesaikan Stage 1.' },
+  { q: 'Boleh dipakai untuk sekolah atau dijual ulang?', a: 'Worksheet hanya untuk pemakaian pribadi dan keluarga. File tidak boleh dijual ulang, dibagikan, atau digandakan untuk kelas maupun sekolah.' },
   { q: 'Apakah bisa refund?', a: 'Karena berupa produk digital, pembelian tidak dapat dikembalikan atau di-refund. Yuk cek dulu contoh isinya di bagian "Intip isinya" sebelum membeli.' },
 ]
-// TODO(owner): FAQ berikut menunggu data dari pemilik, jangan diisi dengan tebakan:
-// - Jumlah halaman per worksheet
-// - Ukuran kertas (A4 / Letter) dan saran jenis kertas
-// - Lisensi pemakaian (pribadi/keluarga, sekolah/kelas)
-// - Cara & lama pengiriman file setelah bayar, dan masa berlaku link unduhan
-// - Metode pembayaran yang tersedia
+// TODO(owner): jumlah halaman per worksheet belum diketahui. Jangan tampilkan sampai ada datanya.
 
 export const LEGAL_UPDATED = '4 Desember 2026'
 
