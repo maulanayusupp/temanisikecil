@@ -9,11 +9,6 @@ export const LEVELS: Level[] = ['paud', 'tk-a', 'tk-b']
 export const SUBJECTS: Subject[] = ['matematika', 'sains', 'bahasa-inggris']
 export const ROUNDS: Round[] = ['penyisihan', 'final']
 
-/** Where the OSN content came from, stated plainly on /kepatuhan. */
-export const OSN_SOURCE = {
-	organiser: 'Olimpiade Siswa Nasional (OSN)',
-} as const
-
 /**
  * Score bands pick the mascot's reaction and the closing message.
  * Encouragement, not assessment — never present a band as a grade.

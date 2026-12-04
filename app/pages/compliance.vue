@@ -6,7 +6,7 @@
 		<p class="mt-1 text-sm text-body">{{ t('compliance.updated') }}</p>
 
 		<div class="mt-6 rounded-card bg-[#FEF3C7] p-5 text-[#78350F]" role="note">
-			<p class="font-semibold">{{ t('compliance.disclaimer', { organiser: OSN_SOURCE.organiser }) }}</p>
+			<p class="font-semibold">{{ t('compliance.disclaimer') }}</p>
 		</div>
 
 		<!-- Printed straight from the data, so it can never overstate coverage. -->
@@ -51,7 +51,6 @@
  * what it does with data. Any change to practice rules, features or content
  * updates this page (both languages) in the same commit — see AGENTS.md.
  */
-import { OSN_SOURCE } from '#shared/constants/practice'
 import { bankTotals } from '~/features/practice/catalog'
 import { INSTAGRAM } from '~/utils/catalog'
 

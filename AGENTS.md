@@ -121,7 +121,7 @@ shared/                         Used by app/, server/ and scripts (alias #shared
   schemas/question.ts           Zod: Subject, Level, Round, OptionKey, QuestionStatus, QuestionType, Option, Question
   schemas/paper.ts              Zod: PaperOrigin (osn|manual|user|scan), Paper, CatalogEntry, Catalog, lifecycle fields
   schemas/progress.ts           Zod: Attempt, ResumeState, SessionResult
-  constants/practice.ts         LEVELS, SUBJECTS, ROUNDS, OSN_SOURCE, SCORE_BANDS, storage keys + limits
+  constants/practice.ts         LEVELS, SUBJECTS, ROUNDS, SCORE_BANDS, storage keys + limits
   constants/site.ts             LOCALE_COOKIE
   utils/question.ts             isPlayable() (no zod import, safe for the browser)
 
@@ -145,6 +145,7 @@ scripts/
   check-i18n.mjs, check-practice.mjs, check-content.mjs
   soal/                         OSN import + verification pipeline from Kancil Pintar (2-space indent, as ported)
 docs/MENAMBAH-SOAL.md           How to add/correct questions (OSN paper, own paper, override)
+docs/backend-plan.md, docs/backend/  Backend design (not built yet), see section 11
 
 public/                         Brand files, icons, og-image, robots.txt, site.webmanifest, legacy images (keep them)
 ```
@@ -258,7 +259,8 @@ Ported from Kancil Pintar with its rules intact. These rules exist for a five-ye
 - **Device storage keys**: `tsk-practice-progress-v1` (finished sessions, max 60), `tsk-practice-resume-v1` (unfinished papers, max 6), `tsk-practice-sound-v1`, cookie `tsk_locale`. "Hapus catatan" clears progress and resume. Any new stored item goes on the privacy page and `/compliance` in the same commit.
 - **Language**: one English URL per page (`/practice`, `/practice/[paper]`, `/compliance`), no `/en/` prefix. The ID/EN switch only changes the text and is kept in the `tsk_locale` cookie, so SSR renders the chosen language. No browser-language detection (many Indonesian parents use English phones). Default Indonesian. Question content is never translated, only the interface.
 - **i18n rules**: all practice UI text lives in `i18n/locales/{id,en}.json`, same keys and placeholders, checked by `npm run i18n:check`. Use `const { t } = useI18n()` and `t('key', { n })` in templates (there is no global `$t`). Long prose is an array of `{ heading, body[], list[] }` sections read with `tm()`. Landing components do not use `useI18n` (keeps it out of the landing bundle).
-- **Source and affiliation**: OSN pages show the source note and link to `/compliance`. Keep the non-affiliation notice and the takedown offer (via Instagram). Never ship the organiser's logo.
+- **Never show the word "OSN" (or "Olimpiade Siswa Nasional") in visible text** of the practice feature, in either language: headings, copy, SEO title/description, OG text, legal pages, compliance. Use neutral wording ("latihan soal", "paket latihan", "soal latihan PAUD dan TK"). The owner asked for this on 4 Dec 2026. Internal names stay as they are (`origin: 'osn'`, `content/osn/`, `scripts/soal`, code comments, docs for developers).
+- **Source and affiliation**: imported papers show a neutral source note ("kumpulan soal latihan … yang beredar untuk umum") and link to `/compliance`. Keep the non-affiliation notice, worded as "not affiliated with any competition or olympiad organiser", and the takedown offer (via Instagram). Never ship any organiser's logo.
 - **Pictures**: `public/soal/<paper-id>/`. `soal:import` wipes OSN paper folders, so manual papers use their own folder named after their id.
 - **Subject and level colours** reuse the landing tint/ink pairs (`SUBJECT_STYLE`, `LEVEL_STYLE` in `usePaperLabels.ts`). Icons are Heroicons (Kancil Pintar's emoji icons were dropped: no emoji as icons).
 
@@ -318,6 +320,8 @@ Ported from Kancil Pintar with its rules intact. These rules exist for a five-ye
 - Do not commit secrets, `.env` files, `node_modules`, `.nuxt` or `.output`.
 
 ## 11. Roadmap (not built yet)
+
+**The backend design lives in [`docs/backend-plan.md`](docs/backend-plan.md)** (summary, stack, hosting, costs) and [`docs/backend/`](docs/backend/) (architecture, data model, auth & roles, materials CRUD, OCR scan, reports, API, security & UU PDP, roadmap with done criteria). Read them before building any of the items below, and keep them in sync when a decision changes.
 
 The Kancil Pintar port is done (Nuxt 4 upgrade, content, engine, UI, ID/EN, SEO, pipeline). Next, each item gets its own subsection here (agreed with the owner) before work starts:
 

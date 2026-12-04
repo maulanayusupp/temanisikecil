@@ -22,7 +22,7 @@
 		<PracticeStage :paper="paper" />
 
 		<p v-if="paper.origin === 'osn'" class="mt-8 text-sm text-body">
-			{{ t('paper.sourceNote', { organiser: OSN_SOURCE.organiser }) }}
+			{{ t('paper.sourceNote') }}
 			<NuxtLink to="/compliance" class="font-semibold text-brand underline underline-offset-4">{{ t('app.footer.compliance') }}</NuxtLink>
 		</p>
 
@@ -39,7 +39,6 @@
 
 <script setup lang="ts">
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
-import { OSN_SOURCE } from '#shared/constants/practice'
 
 definePageMeta({ layout: 'practice' })
 

@@ -25,7 +25,7 @@
     "questionCount": "{n} questions",
     "best": "Best {score}",
     "backToList": "Back to the list",
-    "sourceNote": "Questions and pictures come from publicly circulating {organiser} practice papers, used here for study.",
+    "sourceNote": "Questions and pictures come from publicly circulating early-childhood practice papers, used here for study.",
     "seoDescription": "Work through {title} online, one question per screen, with the answer marked straight away."
   },
   "filters": {
@@ -125,7 +125,7 @@
     "language": "Language",
     "skip": "Skip to content",
     "footer": {
-      "note": "Free practice questions from Temanisikecil. Not affiliated with the {organiser} organisers.",
+      "note": "Free practice questions from Temanisikecil. Not affiliated with any competition or olympiad organiser.",
       "compliance": "Sources & compliance",
       "privacy": "Privacy policy (Indonesian)",
       "terms": "Terms (Indonesian)",
@@ -135,12 +135,12 @@
   },
   "practiceHome": {
     "seo": {
-      "title": "OSN PAUD, TK A & TK B Practice Questions",
-      "description": "Practice OSN PAUD and kindergarten questions: maths, science and English. Free, no account, one question per screen with the answer marked straight away."
+      "title": "PAUD, TK A & TK B Practice Questions",
+      "description": "Practice questions for preschool and kindergarten: maths, science and English. Free, no account, one question per screen with the answer marked straight away."
     },
     "eyebrow": "Free practice",
-    "title": "OSN practice for your little one",
-    "lead": "{questions} questions from {papers} OSN PAUD, TK A and TK B practice papers. Your child answers and the answer is marked straight away.",
+    "title": "Fun practice for your little one",
+    "lead": "{questions} questions from {papers} practice papers for PAUD, TK A and TK B. Your child answers and the answer is marked straight away.",
     "points": {
       "free": "Free",
       "noAccount": "No account",
@@ -178,7 +178,7 @@
       "title": "Where the questions come from, and what we claim",
       "lead": "This page is updated whenever a rule, a feature or the practice content changes."
     },
-    "disclaimer": "The Temanisikecil practice feature is not affiliated with, sponsored by, or endorsed by the {organiser} organisers. No certification, accreditation or award is claimed.",
+    "disclaimer": "The Temanisikecil practice feature is not affiliated with, sponsored by, or endorsed by any competition or olympiad organiser. No certification, accreditation or award is claimed.",
     "updated": "Updated December 2026",
     "table": {
       "caption": "Counted from the question bank's own content",
@@ -190,7 +190,7 @@
       {
         "heading": "Where the content comes from",
         "body": [
-          "The questions, options and pictures come from publicly circulating OSN PAUD and TK practice papers, distributed as Word and PDF files. That material is not our work.",
+          "The questions, options and pictures come from publicly circulating PAUD and kindergarten practice papers, distributed as Word and PDF files. That material is not our work.",
           "It is used here for study, free of charge. If you hold the rights to it and object, send a message to Temanisikecil's Instagram and the material will be taken down."
         ],
         "list": []

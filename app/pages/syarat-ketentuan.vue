@@ -49,8 +49,9 @@
 				dari kekeliruan.
 			</li>
 			<li>
-				Soal latihan OSN berasal dari berkas latihan yang beredar untuk umum. Hak atas soal dan gambarnya tetap pada
-				pemiliknya masing-masing, dan fitur ini tidak berafiliasi dengan penyelenggara OSN. Rinciannya ada di halaman
+				Sebagian soal latihan berasal dari kumpulan soal yang beredar untuk umum. Hak atas soal dan gambarnya tetap pada
+				pemiliknya masing-masing, dan fitur ini tidak berafiliasi dengan penyelenggara lomba atau olimpiade mana pun.
+				Rinciannya ada di halaman
 				<NuxtLink to="/compliance">sumber soal</NuxtLink>.
 			</li>
 			<li>Skor latihan hanyalah catatan di perangkat kamu, bukan nilai resmi atau peringkat.</li>

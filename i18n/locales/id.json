@@ -25,7 +25,7 @@
     "questionCount": "{n} soal",
     "best": "Terbaik {score}",
     "backToList": "Kembali ke daftar",
-    "sourceNote": "Soal dan gambar berasal dari berkas latihan {organiser} yang beredar untuk umum, dipakai di sini untuk keperluan belajar.",
+    "sourceNote": "Soal dan gambar berasal dari kumpulan soal latihan anak usia dini yang beredar untuk umum, dipakai di sini untuk keperluan belajar.",
     "seoDescription": "Kerjakan {title} secara daring, satu soal per layar, dengan jawaban yang langsung ditandai."
   },
   "filters": {
@@ -125,7 +125,7 @@
     "language": "Bahasa",
     "skip": "Langsung ke isi",
     "footer": {
-      "note": "Latihan soal gratis dari Temanisikecil. Tidak berafiliasi dengan penyelenggara {organiser}.",
+      "note": "Latihan soal gratis dari Temanisikecil. Tidak berafiliasi dengan penyelenggara lomba atau olimpiade mana pun.",
       "compliance": "Sumber soal & kepatuhan",
       "privacy": "Kebijakan privasi",
       "terms": "Syarat & ketentuan",
@@ -135,12 +135,12 @@
   },
   "practiceHome": {
     "seo": {
-      "title": "Latihan Soal OSN PAUD, TK A & TK B",
-      "description": "Latihan soal OSN PAUD dan TK: matematika, sains, dan bahasa Inggris. Gratis, tanpa akun, satu soal per layar dan jawaban langsung ditandai."
+      "title": "Latihan Soal PAUD, TK A & TK B",
+      "description": "Latihan soal untuk anak PAUD dan TK: matematika, sains, dan bahasa Inggris. Gratis, tanpa akun, satu soal per layar dan jawaban langsung ditandai."
     },
     "eyebrow": "Latihan soal gratis",
-    "title": "Latihan soal OSN untuk si kecil",
-    "lead": "{questions} soal dari {papers} berkas latihan OSN PAUD, TK A dan TK B. Si kecil menjawab, jawabannya langsung ditandai.",
+    "title": "Latihan soal seru untuk si kecil",
+    "lead": "{questions} soal dari {papers} paket latihan untuk PAUD, TK A dan TK B. Si kecil menjawab, jawabannya langsung ditandai.",
     "points": {
       "free": "Gratis",
       "noAccount": "Tanpa akun",
@@ -178,7 +178,7 @@
       "title": "Sumber soal dan apa yang kami klaim",
       "lead": "Halaman ini diperbarui setiap kali ada perubahan aturan, fitur, atau isi latihan soal."
     },
-    "disclaimer": "Fitur latihan soal Temanisikecil tidak berafiliasi dengan, tidak disponsori oleh, dan tidak diakui secara resmi oleh penyelenggara {organiser}. Tidak ada sertifikasi, akreditasi, atau penghargaan yang diklaim.",
+    "disclaimer": "Fitur latihan soal Temanisikecil tidak berafiliasi dengan, tidak disponsori oleh, dan tidak diakui secara resmi oleh penyelenggara lomba atau olimpiade mana pun. Tidak ada sertifikasi, akreditasi, atau penghargaan yang diklaim.",
     "updated": "Diperbarui Desember 2026",
     "table": {
       "caption": "Angka langsung dari isi bank soal",
@@ -190,7 +190,7 @@
       {
         "heading": "Asal konten",
         "body": [
-          "Soal, pilihan jawaban, dan gambar berasal dari berkas latihan OSN PAUD dan TK yang beredar untuk umum dalam format Word dan PDF. Materi itu bukan karya kami.",
+          "Soal, pilihan jawaban, dan gambar berasal dari kumpulan soal latihan PAUD dan TK yang beredar untuk umum dalam format Word dan PDF. Materi itu bukan karya kami.",
           "Materi dipakai di sini untuk keperluan belajar tanpa memungut biaya. Bila Anda pemegang hak atas materi tersebut dan keberatan, kirim pesan lewat Instagram Temanisikecil dan materi terkait akan diturunkan."
         ],
         "list": []

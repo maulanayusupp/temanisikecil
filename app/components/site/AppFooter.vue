@@ -7,7 +7,7 @@
 						<BrandMascot :size="40" still />
 						<span class="font-display text-2xl font-extrabold">temanisi<span class="text-[#FDBA74]">kecil</span></span>
 					</NuxtLink>
-					<p class="mt-2 text-sm text-white/75">{{ t('app.footer.note', { organiser: OSN_SOURCE.organiser }) }}</p>
+					<p class="mt-2 text-sm text-white/75">{{ t('app.footer.note') }}</p>
 				</div>
 				<nav class="flex flex-col gap-1 text-sm sm:flex-row sm:flex-wrap sm:gap-x-5" :aria-label="t('app.navLabel')">
 					<NuxtLink to="/practice" class="footer-link">{{ t('app.nav.practice') }}</NuxtLink>
@@ -23,7 +23,6 @@
 </template>
 
 <script setup lang="ts">
-import { OSN_SOURCE } from '#shared/constants/practice'
 
 const { t } = useI18n()
 
