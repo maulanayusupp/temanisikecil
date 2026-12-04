@@ -68,7 +68,8 @@ import { AGE_GROUPS, PRODUCTS } from '~/utils/catalog'
 
 const ALL = { id: 'all', label: 'Semua', tint: '#FFEDD5', ink: '#C2410C' }
 const chips = [ALL, ...AGE_GROUPS]
-const selected = ref('all')
+// dibagikan dengan pintasan usia di menu header (NavHeader.vue)
+const selected = useState('selectedAge', () => 'all')
 const burstKey = ref(0)
 // arah percikan (px)
 const DOTS = [[0, -46], [40, -30], [56, 4], [36, 34], [-36, 34], [-56, 4], [-40, -30], [0, 44]]
